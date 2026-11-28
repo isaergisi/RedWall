@@ -110,6 +110,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     için girdi olarak kalıyor). Sabit kısım `str.format` arkasında ve her yerde aynı sabit olan bir sınıf niteliğinde
     (`self.BASE_URL`) de bulunuyor. `"https://" + q`, `"https://api.example.com" + q` ve `urljoin(BASE, q)` SSRF
     olarak kalıyor.
+- **js2py ve koşullu çağrılar (Faz 3 D6):** `js2py.eval_js` ve `js2py.eval_js6` kod çalıştırma sink'i; js2py
+  betiğin Python modüllerini içe aktarmasına izin veriyor. `(a if koşul else b)(x)` gibi adı olmayan bir çağrıda
+  koşulun izin verdiği her dal çağrılan fonksiyon olarak kontrol ediliyor.
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).
@@ -144,7 +147,7 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
 
 | Motor | Kurallar |
 |---|---|
-| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec, güvensiz deserialization (pickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib`), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
+| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec ve `js2py.eval_js`, güvensiz deserialization (pickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib`), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
 | opengrep (JS/TS) | eval / new Function, child_process komut enjeksiyonu, SQL injection, innerHTML / document.write / dangerouslySetInnerHTML XSS, `rejectUnauthorized: false`, MD5/SHA-1 |
 | secrets | Özel anahtar, AWS, GitHub, Slack, Stripe, Google API anahtarı, entropiye göre genel şifre/token |
 
