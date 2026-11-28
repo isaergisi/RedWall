@@ -676,6 +676,7 @@ class CallTarget:
 
 
 _CLS = "cls:"  # Flow tag prefix: the value is an instance of this project class
+_REQUEST_OBJECT = "request-object"  # Flow tag: a framework request object (its REQUEST_ATTRS fields are input)
 
 
 def _own_nodes(fn: ast.AST) -> List[ast.AST]:
@@ -786,6 +787,28 @@ class _Project:
         module = self.by_module.get(owner)
         if module is not None and cls in module.aliases:
             return self.find(f"{module.aliases[cls]}.{attr}", _depth + 1)
+        return None
+
+    def type_alias(self, dotted: str, _depth: int = 0) -> Optional[Tuple["_Module", ast.expr]]:
+        """The value of a module-level type alias ``CurrentUser = Annotated[User, Depends(...)]`` that
+        ``dotted`` refers to (re-exports followed), with the module it is defined in."""
+        head, _, attr = dotted.rpartition(".")
+        module = self.by_module.get(head)
+        if module is None or _depth > 5:
+            return None
+        for node in module.tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target, value = node.targets[0], node.value
+            elif isinstance(node, ast.AnnAssign):
+                target, value = node.target, node.value
+            elif type(node).__name__ == "TypeAlias":  # type X = ... (Python 3.12)
+                target, value = node.name, node.value  # type: ignore[attr-defined]
+            else:
+                continue
+            if isinstance(target, ast.Name) and target.id == attr:
+                return (module, value) if isinstance(value, ast.Subscript) else None
+        if attr in module.aliases and module.aliases[attr] != dotted:
+            return self.type_alias(module.aliases[attr], _depth + 1)
         return None
 
     def find_class(self, dotted: str, _depth: int = 0) -> Optional[str]:
@@ -1127,6 +1150,17 @@ class _ModuleAnalyzer:
                 return f"{name}()"
         return None
 
+    @staticmethod
+    def _request_field(node: ast.expr, scope: Scope) -> Optional[str]:
+        """``req.headers`` or ``await req.json()`` on a framework request object held in a variable (a FastAPI
+        ``Request`` parameter of any name): the fields that carry the client's data."""
+        target = node.func if isinstance(node, ast.Call) else node
+        if isinstance(target, ast.Attribute) and target.attr in kb.REQUEST_ATTRS and isinstance(target.value, ast.Name):
+            base = scope.get(target.value.id)
+            if base is not None and _REQUEST_OBJECT in base.tags:
+                return f"request.{target.attr}"
+        return None
+
     def flow(self, node: Optional[ast.expr], scope: Scope) -> Flow:
         if node is None:
             return _CONST
@@ -1139,7 +1173,7 @@ class _ModuleAnalyzer:
         return self._flow(node, scope)
 
     def _flow(self, node: ast.expr, scope: Scope) -> Flow:
-        note = self.source_note(node)
+        note = self.source_note(node) or self._request_field(node, scope)
         if note:
             return Flow(TAINTED, (self._step(node.lineno, f"user input enters via `{note}`", "source"),))
         if isinstance(node, ast.Constant):
@@ -1728,11 +1762,18 @@ class _ModuleAnalyzer:
                 and not _is_staticmethod(fn):
             # The first parameter of a method is an instance of the class (or the class itself).
             scope[positional[0].arg] = self._instance(self.class_stack[-1], receiver=True)
+        fastapi = is_route and self.module.imports("fastapi")
+        defaults: Dict[str, ast.expr] = dict(zip([a.arg for a in positional[len(positional) - len(args.defaults):]],
+                                                 args.defaults))
+        defaults.update({a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is not None})
         for a in args.posonlyargs + args.args + args.kwonlyargs:
             if a.arg in ("self", "cls"):
                 continue
+            known = self._fastapi_param(a.annotation, defaults.get(a.arg)) if fastapi else None
             if is_route and a.arg in typed:
                 scope[a.arg] = _CONST
+            elif known is not None:
+                scope[a.arg] = known
             elif is_route:
                 scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"route parameter `{a.arg}` comes from the URL", "source",  # type: ignore[attr-defined]
                                                           function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
@@ -1740,6 +1781,94 @@ class _ModuleAnalyzer:
                 annotated = self._annotation_class(a.annotation)
                 scope[a.arg] = self._instance(annotated) if annotated else _UNKNOWN
         return scope, is_route
+
+    # -- FastAPI parameters (phase 3 D6c) -------------------------------------
+
+    @staticmethod
+    def _resolve_in(module: "_Module", node: Optional[ast.expr]) -> str:
+        """``node``'s dotted name with the import aliases of ``module`` applied (the module a type alias is
+        defined in can import other names than the module that uses it)."""
+        dotted = _dotted(node) if node is not None else None
+        if not dotted:
+            return ""
+        head, _, rest = dotted.partition(".")
+        head = module.aliases.get(head, head)
+        return f"{head}.{rest}" if rest else head
+
+    def _class_in(self, module: "_Module", node: Optional[ast.expr]) -> Optional[str]:
+        full = self._resolve_in(module, node)
+        if not full:
+            return None
+        return self.project.find_class(full) or self.project.find_class(f"{module.qualname}.{full}")
+
+    def _fastapi_param(self, ann: Optional[ast.expr], default: Optional[ast.expr]) -> Optional[Flow]:
+        """What a FastAPI route parameter holds when it is not request text, or None when it is (``str``, a body
+        model, an upload, no annotation): those stay route parameters, as before."""
+        module = self.module
+        if isinstance(default, ast.Call) and self.resolve(default.func) in kb.FASTAPI_DEPENDS:
+            cls = self._class_in(module, ann)
+            return self._instance(cls) if cls else _UNKNOWN
+        if isinstance(ann, (ast.Name, ast.Attribute)):  # a type alias: CurrentUser = Annotated[User, Depends(...)]
+            full = self._resolve_in(module, ann)
+            hit = self.project.type_alias(full) or self.project.type_alias(f"{module.qualname}.{full}")
+            if hit is not None:
+                module, ann = hit
+        if isinstance(ann, ast.Subscript) and self._resolve_in(module, ann.value).rsplit(".", 1)[-1] == "Annotated":
+            elts = list(ann.slice.elts) if isinstance(ann.slice, ast.Tuple) else [ann.slice]
+            ann = elts[0]
+            for m in elts[1:]:
+                if isinstance(m, ast.Call) and self._resolve_in(module, m.func) in kb.FASTAPI_DEPENDS:
+                    cls = self._class_in(module, ann)
+                    return self._instance(cls) if cls else _UNKNOWN
+        if ann is None:
+            return None
+        full = self._resolve_in(module, ann)
+        if full in kb.FASTAPI_REQUEST_TYPES:
+            return Flow(UNKNOWN, tags=frozenset({_REQUEST_OBJECT}))
+        if full in kb.FASTAPI_SERVER_TYPES:
+            return _UNKNOWN
+        return _CONST if self._validated_type(ann, module) else None
+
+    def _validated_type(self, node: ast.expr, module: "_Module", depth: int = 0) -> bool:
+        """True when FastAPI converts a value to this type before the view runs, so it cannot carry text."""
+        if depth > 4:
+            return False
+        if isinstance(node, ast.Constant):
+            if node.value is None:
+                return True
+            if isinstance(node.value, str):  # a forward reference: "int"
+                try:
+                    return self._validated_type(ast.parse(node.value, mode="eval").body, module, depth + 1)
+                except SyntaxError:
+                    return False
+            return False
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):  # int | None
+            return self._validated_type(node.left, module, depth + 1) \
+                and self._validated_type(node.right, module, depth + 1)
+        if isinstance(node, ast.Subscript):
+            outer = self._resolve_in(module, node.value).rsplit(".", 1)[-1]
+            elts = list(node.slice.elts) if isinstance(node.slice, ast.Tuple) else [node.slice]
+            if outer == "Literal":
+                return True
+            if outer == "Annotated":
+                return self._validated_type(elts[0], module, depth + 1)
+            if outer in kb.FASTAPI_TYPE_WRAPPERS:
+                return all(self._validated_type(e, module, depth + 1) for e in elts
+                           if not (isinstance(e, ast.Constant) and e.value is Ellipsis))
+            return False
+        if isinstance(node, ast.Call):  # conint(gt=0)
+            return self._resolve_in(module, node.func) in kb.FASTAPI_VALIDATED_TYPES
+        if self._resolve_in(module, node) in kb.FASTAPI_VALIDATED_TYPES:
+            return True
+        cls = self._class_in(module, node)
+        return cls is not None and self._is_enum(cls)
+
+    def _is_enum(self, cls: str) -> bool:
+        for c in self.project.mro(cls):
+            hit = self.project.class_defs.get(c)
+            if hit is not None and any((_dotted(b) or "").rsplit(".", 1)[-1] in kb.ENUM_BASES for b in hit[1].bases):
+                return True
+        return False
 
     # -- call resolution (phase 3 D4) ----------------------------------------
 
