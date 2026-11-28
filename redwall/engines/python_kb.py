@@ -183,6 +183,13 @@ ORM_READ_METHODS = frozenset({
 # Library helpers that read one row by a key.
 ORM_READ_FUNCS = frozenset({"django.shortcuts.get_object_or_404", "django.shortcuts.get_list_or_404"})
 SQL_FUNCS = {"sqlalchemy.text", "sqlalchemy.sql.text", "text"}
+# MySQL string-literal escaping (phase 3 D6e). The result is safe for SQL only inside a quoted literal
+# (``f"... where name = '{escaped}'"``); ``f"use {escaped}"`` or ``f"DROP USER {escaped}"`` stays injectable.
+SQL_ESCAPE_FUNCS = frozenset({
+    "MySQLdb.escape_string", "MySQLdb._mysql.escape_string", "_mysql.escape_string",
+    "pymysql.escape_string", "pymysql.converters.escape_string",
+})
+SQL_ESCAPE_METHODS = frozenset({"escape_string"})  # connection.escape_string(s) (MySQLdb, PyMySQL)
 CMD_FUNCS = {
     "os.system", "os.popen", "os.popen2", "os.popen3", "os.popen4",
     "os.spawnl", "os.spawnlp", "os.spawnv", "os.spawnvp", "os.execl", "os.execlp",
