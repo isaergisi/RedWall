@@ -92,6 +92,12 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     normalleştirilmiş yolda `startswith` kontrolü, kontrolün geçtiği yolda değeri temizler.
   - *Yardımcı fonksiyon özetleri:* taranan dosyalardaki fonksiyon/metotlar önce özetlenir (kullanıcı girdisi döndürür /
     argümanını geçirir / sabit döndürür). `wrapper.get_form_parameter()` kaynak, hep sabit döndüren yardımcı güvenli sayılır.
+  - *FastAPI parametre tipleri (Faz 3 D6c):* FastAPI rota parametresini görünüm çalışmadan önce tipine çeviriyor.
+    `int`, `UUID`, `datetime`, `Literal`, `Enum` (ve bunların `Optional`/liste/`Annotated` hâli) tipli parametre
+    metin taşıyamadığı için kirli sayılmıyor. `Request` nesnesinin yalnızca sorgu, başlık, çerez ve gövde alanları
+    girdi; `request.app` ve `request.state` sunucunun. `Depends(...)` parametresi bağımlılığın döndürdüğü değer
+    (oturum, giriş yapmış kullanıcı), tip takma adının arkasında olsa da. `str`, gövde modeli ve yüklenen dosya
+    girdi olarak kalıyor. Flask ve Django tip ipucunu uygulamadığı için orada değişiklik yok.
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).

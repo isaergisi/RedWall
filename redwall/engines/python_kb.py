@@ -27,6 +27,41 @@ REQUEST_ATTRS = {
     "GET", "POST", "COOKIES", "FILES", "META", "body",
     "query_params", "path_params",
 }
+# FastAPI route parameters (phase 3 D6c). FastAPI validates and converts each parameter to its annotated type
+# before the view runs (a request that does not convert gets a 422), so a parameter typed with one of these
+# cannot carry text. Also when wrapped in Optional[...], a list or set of them, Annotated[...], a Literal or an
+# Enum. Flask and Django do not do this: there the annotation is only a hint and the value is still text.
+FASTAPI_VALIDATED_TYPES = frozenset({
+    "int", "float", "bool", "complex", "decimal.Decimal", "uuid.UUID",
+    "datetime.datetime", "datetime.date", "datetime.time", "datetime.timedelta",
+    "ipaddress.IPv4Address", "ipaddress.IPv6Address", "ipaddress.IPv4Network", "ipaddress.IPv6Network",
+    *(f"pydantic.{n}" for n in (
+        "UUID1", "UUID3", "UUID4", "UUID5", "PositiveInt", "NegativeInt", "NonNegativeInt", "NonPositiveInt",
+        "PositiveFloat", "NegativeFloat", "NonNegativeFloat", "NonPositiveFloat", "StrictInt", "StrictFloat",
+        "StrictBool", "conint", "confloat", "condecimal", "PastDate", "FutureDate", "AwareDatetime",
+        "NaiveDatetime", "PastDatetime", "FutureDatetime", "IPvAnyAddress", "IPvAnyNetwork")),
+})
+# Wrappers whose arguments are the parameter's type(s).
+FASTAPI_TYPE_WRAPPERS = frozenset({"Optional", "Union", "List", "list", "Set", "set", "FrozenSet", "frozenset",
+                                   "Tuple", "tuple", "Sequence", "Iterable"})
+# The framework's own request object: not request data as a whole (``request.app``, ``request.state`` and
+# ``request.url_for`` are the server's), but its fields in REQUEST_ATTRS are.
+FASTAPI_REQUEST_TYPES = frozenset({
+    "fastapi.Request", "fastapi.WebSocket", "fastapi.requests.Request", "fastapi.requests.HTTPConnection",
+    "fastapi.websockets.WebSocket", "starlette.requests.Request", "starlette.requests.HTTPConnection",
+    "starlette.websockets.WebSocket",
+})
+# Objects the framework creates on the server side.
+FASTAPI_SERVER_TYPES = frozenset({
+    "fastapi.Response", "fastapi.responses.Response", "starlette.responses.Response", "fastapi.BackgroundTasks",
+    "starlette.background.BackgroundTasks", "fastapi.security.SecurityScopes",
+})
+# ``x = Depends(f)``: the value is what the dependency ``f`` returns (a database session, the logged-in user),
+# not a parameter of the request.
+FASTAPI_DEPENDS = frozenset({"fastapi.Depends", "fastapi.Security", "fastapi.params.Depends",
+                             "fastapi.params.Security"})
+ENUM_BASES = frozenset({"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"})
+
 SOURCE_CALLS = {"input", "raw_input"}
 SOURCE_ATTRS = {"sys.argv", "sys.stdin"}
 ROUTE_DECORATORS = {"route", "get", "post", "put", "patch", "delete", "api_route", "websocket"}
