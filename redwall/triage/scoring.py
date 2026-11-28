@@ -10,10 +10,12 @@ and reproduced by hand:
   whether a file exists, so it ranks below opening, writing or deleting.
 * **evidence** - how sure stage 1 is: a traced path from user input to the
   sink, a string built from non-constant parts, or a value of unknown origin.
-  A traced path counts in full only when the engine is sure of every hop: a
-  trace that goes through a call resolved to a candidate definition (several
-  possible methods, or a method found by name) has medium confidence and
-  gets half the points.
+  A traced path counts in full when every call on it reaches a known target.
+  Several candidates found from the object's type (the classes a factory
+  returns, the overrides of ``self.m()``) are real runtime targets and count
+  in full. A call matched to a project method by its name only (the object's
+  type is unknown) may not reach that method at all: the trace has medium
+  confidence and gets half the points.
 * **exposure** - where the data comes from: an HTTP request is reachable by
   anyone, ``input()``/``sys.argv`` only by the local user.
 * **context** - test, example and documentation code is ranked lower (but
@@ -83,21 +85,31 @@ _EVIDENCE = {Confidence.HIGH: 30, Confidence.MEDIUM: 15, Confidence.LOW: 0}
 # For data-flow rules the evidence is how sure we are that attacker data reaches the sink,
 # which the Python engine records as the flow level of the value at the sink. A traced flow is
 # worth as much as the engine's confidence in the trace: medium when a call on the path was
-# resolved to a candidate definition only ("candidate"), not to one known function.
-_FLOW_EVIDENCE = {"traced": 30, "candidate": 15, "traced_medium": 15, "traced_low": 0, "built": 15, "unknown": 0}
+# matched to a project method by name only ("name_match").
+_FLOW_EVIDENCE = {"traced": 30, "name_match": 15, "traced_medium": 15, "traced_low": 0, "built": 15, "unknown": 0}
 
 
-def is_candidate_call(f: Finding) -> bool:
-    """The trace crosses a call that was not resolved exactly (override candidates, or a name match)."""
+def _via(f: Finding) -> Dict:
     via = f.context.get("via")
-    return isinstance(via, dict) and via.get("exact") is False
+    return via if isinstance(via, dict) else {}
+
+
+def is_name_matched_call(f: Finding) -> bool:
+    """The trace crosses a call matched to a project method by name only (the object's type is unknown)."""
+    return _via(f).get("by_name") is True
+
+
+def is_dispatch_call(f: Finding) -> bool:
+    """The trace crosses a call with several candidates known from the object's type (factory, overrides)."""
+    via = _via(f)
+    return via.get("exact") is False and via.get("by_name") is not True
 
 
 def _traced_code(f: Finding) -> str:
     if f.confidence is Confidence.HIGH:
         return "traced"
     if f.confidence is Confidence.MEDIUM:
-        return "candidate" if is_candidate_call(f) else "traced_medium"
+        return "name_match" if is_name_matched_call(f) else "traced_medium"
     return "traced_low"
 
 

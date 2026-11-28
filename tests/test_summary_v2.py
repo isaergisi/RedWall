@@ -168,7 +168,9 @@ def test_project_method_named_like_a_library_sink(tmp_path):
     assert [(f.line, f.rule_id) for f in findings if f.trace] == [(11, "RW-PY-CMDI")]
 
 
-def test_override_candidates_lower_the_confidence(tmp_path):
+def test_override_candidates_are_runtime_targets(tmp_path):
+    """D6 (B): several candidates known from the receiver's type are real runtime targets. D5 gave this
+    finding medium confidence only because there were two candidates; it is high now."""
     findings = _scan(tmp_path, {"svc.py": """
         import os
         from flask import request
@@ -185,9 +187,22 @@ def test_override_candidates_lower_the_confidence(tmp_path):
                 os.system(arg)
     """})
     (f,) = [f for f in findings if f.trace]
-    # Shell.handle passes `arg` straight to the sink: reported at the call, as a possible target only.
-    assert (f.line, f.rule_id, f.confidence) == (10, "RW-PY-CMDI", Confidence.MEDIUM)
-    assert f.context["via"]["exact"] is False
+    # Shell.handle passes `arg` straight to the sink: reported at the call. Base.handle and Shell.handle are
+    # both candidates (not exact), but neither was found by name alone.
+    assert (f.line, f.rule_id, f.confidence) == (10, "RW-PY-CMDI", Confidence.HIGH)
+    assert f.context["via"]["exact"] is False and f.context["via"]["by_name"] is False
+
+
+def test_method_matched_by_name_lowers_the_confidence(tmp_path):
+    findings = _scan(tmp_path, {
+        "shell.py": "import os\n\nclass Shell:\n    def handle(self, arg):\n        os.system(arg)\n",
+        "app.py": "from flask import request\n\n\ndef dispatch(obj):\n    return obj.handle(request.args['a'])\n",
+    })
+    (f,) = [f for f in findings if f.trace]
+    # `obj` has no known type: `handle` is matched to Shell.handle by its name only, so the call may not
+    # reach it at all.
+    assert (f.path, f.line, f.rule_id, f.confidence) == ("app.py", 5, "RW-PY-CMDI", Confidence.MEDIUM)
+    assert f.context["via"]["by_name"] is True
 
 
 def test_recursive_helper_reaches_a_fixed_point(tmp_path):
