@@ -2824,6 +2824,15 @@ class _ModuleAnalyzer:
                          f"User input is stored in `{holder}` without validation.")
 
     def _check_call(self, call: ast.Call, scope: Scope) -> None:
+        if isinstance(call.func, ast.IfExp):
+            # ``(js2py.eval_js6 if es6 else js2py.eval_js)(script)``: the callee is one of the branches.
+            test = self.truth(call.func.test, scope)
+            branches = [call.func.body] if test is True else [call.func.orelse] if test is False \
+                else [call.func.body, call.func.orelse]
+            for branch in branches:
+                self._check_call(ast.copy_location(ast.Call(func=branch, args=call.args, keywords=call.keywords),
+                                                   call), scope)
+            return
         own = self._check_param_sinks(call, scope)
         name = self.resolve(call.func) or ""
         method = call.func.attr if isinstance(call.func, ast.Attribute) else ""

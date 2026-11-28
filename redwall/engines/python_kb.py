@@ -202,7 +202,12 @@ SHELL_BINARIES = {
     "sh", "bash", "zsh", "ksh", "dash", "csh", "tcsh", "fish", "busybox", "cmd", "cmd.exe",
     "powershell", "powershell.exe", "pwsh", "python", "python3", "perl", "ruby", "node", "php",
 }
-CODE_FUNCS = {"eval", "exec", "compile", "builtins.eval", "builtins.exec", "builtins.compile"}
+CODE_FUNCS = {
+    "eval", "exec", "compile", "builtins.eval", "builtins.exec", "builtins.compile",
+    # js2py runs JavaScript in Python and lets the script import Python modules (``pyimport os``), so the
+    # script is Python code execution (phase 3 D6).
+    "js2py.eval_js", "js2py.eval_js6",
+}
 DESER_FUNCS = {
     "pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pickle.loads",
     "dill.loads", "dill.load", "marshal.loads", "marshal.load", "shelve.open",
