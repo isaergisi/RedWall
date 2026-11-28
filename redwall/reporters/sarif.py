@@ -89,6 +89,9 @@ def _result(f: Finding, index: Dict[str, int]) -> dict:
         res["properties"]["priority"] = f.triage.tier
         res["properties"]["priorityRank"] = f.triage.rank
         res["properties"]["whyOpen"] = list(f.triage.why_open)
+        if f.triage.group is not None:  # one flow reaching several sinks; ids are partialFingerprints
+            res["properties"]["group"] = f.triage.group
+            res["properties"]["related"] = list(f.triage.related)
         if f.triage.llm is not None:
             res["properties"]["llm"] = f.triage.llm
     if f.status.value == "suppressed":

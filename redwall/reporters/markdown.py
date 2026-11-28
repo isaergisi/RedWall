@@ -6,7 +6,7 @@ from typing import List
 
 from .. import __version__
 from ..models import Finding, ScanResult, Severity
-from .labels import labels
+from .labels import grouped_line, labels
 from .text import ordered
 
 
@@ -86,6 +86,10 @@ def render_markdown(result: ScanResult, lang: str = "en", **_) -> str:
         out.append("")
         out.append(f"_{lab['tiers']}_")
         out.append("")
+        grouped = grouped_line(result.grouping_summary(), lang)
+        if grouped:
+            out.append(grouped)
+            out.append("")
         out.append(lab["nothing_hidden"])
         out.append("")
     if result.filtered:

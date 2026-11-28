@@ -148,6 +148,10 @@ class Triage:
     why_open: List[str] = field(default_factory=list)
     how_to_close: str = ""
     llm: Optional[Dict[str, Any]] = None  # advisory note from the optional LLM layer
+    # One flow reaching several sinks in a function (redwall.triage.grouping): the fingerprint of the group's
+    # head and of the other members. The finding keeps its own score and priority either way.
+    group: Optional[str] = None
+    related: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {
@@ -161,6 +165,9 @@ class Triage:
         }
         if self.llm is not None:
             out["llm"] = self.llm
+        if self.group is not None:
+            out["group"] = self.group
+            out["related"] = list(self.related)
         return out
 
 
@@ -256,6 +263,30 @@ class ScanResult:
             if f.triage is not None:
                 counts[f.triage.tier] = counts.get(f.triage.tier, 0) + 1
         return counts
+
+    def grouping_summary(self) -> Dict[str, Any]:
+        """Open findings counted once per group (``Triage.group``): how many items there are to review.
+
+        ``items`` is the number of findings outside a group plus the number of groups; ``items_by_priority``
+        counts each group once, at the most urgent priority among its findings. No finding is removed or
+        re-prioritised.
+        """
+        group_tier: Dict[str, str] = {}
+        grouped = 0
+        by_tier = {t: 0 for t in ("P1", "P2", "P3", "P4")}
+        for f in self.findings:
+            t = f.triage
+            if t is None:
+                continue
+            if t.group is None:
+                by_tier[t.tier] = by_tier.get(t.tier, 0) + 1
+            else:
+                grouped += 1
+                group_tier[t.group] = min(group_tier.get(t.group, t.tier), t.tier)
+        for tier in group_tier.values():
+            by_tier[tier] = by_tier.get(tier, 0) + 1
+        return {"findings": len(self.findings), "items": sum(by_tier.values()), "groups": len(group_tier),
+                "grouped_findings": grouped, "items_by_priority": by_tier}
 
     def counts_by_severity(self) -> Dict[str, int]:
         counts = {s.value: 0 for s in Severity}

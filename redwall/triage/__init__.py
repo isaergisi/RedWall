@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 
 from ..engines import all_rules
 from ..models import Finding, ScanResult, Triage
-from . import explain, scoring
+from . import explain, grouping, scoring
 
 __all__ = ["prioritize", "rank", "LANGS"]
 LANGS = explain.LANGS
@@ -55,6 +55,10 @@ def prioritize(result: ScanResult, lang: str = "en") -> ScanResult:
         f.triage = triage_finding(f, lang, rem)
     result.findings = rank(result.findings)
     result.suppressed_findings = rank(result.suppressed_findings)
+    # One flow reaching several sinks in a function: linked, each still listed with its own priority.
+    for members in grouping.assign_groups(result.findings):
+        for f in members:
+            f.triage.why_open.insert(1, explain.group_line(f, members, lang))  # type: ignore[union-attr]
     if (len(result.findings), len(result.suppressed_findings)) != before:  # pragma: no cover - invariant
         raise AssertionError("triage must never add or drop findings")
     return result
