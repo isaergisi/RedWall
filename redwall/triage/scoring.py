@@ -5,9 +5,15 @@ and reproduced by hand:
 
 * **impact** - what an attacker gets if the finding is real (remote code
   execution > data access > browser-side script > weak configuration ...),
-  taken from the CWE.
+  taken from the CWE, and for path sinks from what the call does: a call that
+  only checks whether a path exists or reads its metadata reveals at most
+  whether a file exists, so it ranks below opening, writing or deleting.
 * **evidence** - how sure stage 1 is: a traced path from user input to the
   sink, a string built from non-constant parts, or a value of unknown origin.
+  A traced path counts in full only when the engine is sure of every hop: a
+  trace that goes through a call resolved to a candidate definition (several
+  possible methods, or a method found by name) has medium confidence and
+  gets half the points.
 * **exposure** - where the data comes from: an HTTP request is reachable by
   anyone, ``input()``/``sys.argv`` only by the local user.
 * **context** - test, example and documentation code is ranked lower (but
@@ -23,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Dict, List, Optional, Tuple
 
+from ..engines import python_kb as kb
 from ..models import Confidence, Finding, ScoreFactor, Severity
 
 # rule id -> sink kind. Kinds drive both the impact class and the explanation.
@@ -65,27 +72,52 @@ _IMPACT_BY_KIND: Dict[str, Tuple[int, str]] = {
     "cookie": (15, "transport"), "weakrand": (15, "predictable"), "trustbound": (12, "integrity"),
     "weakhash": (10, "crypto"), "tempfile": (10, "race"),
 }
+# A path sink that only tests existence or reads metadata (os.path.exists(), Path.is_file(), os.stat() ...):
+# the attacker learns whether a file exists, nothing is read, written or deleted.
+PATH_METADATA_IMPACT = (20, "existence")
 _IMPACT_BY_SEVERITY = {
     Severity.CRITICAL: 45, Severity.HIGH: 38, Severity.MEDIUM: 25, Severity.LOW: 12, Severity.INFO: 5,
 }
 
 _EVIDENCE = {Confidence.HIGH: 30, Confidence.MEDIUM: 15, Confidence.LOW: 0}
 # For data-flow rules the evidence is how sure we are that attacker data reaches the sink,
-# which the Python engine records as the flow level of the value at the sink.
-_FLOW_EVIDENCE = {"traced": 30, "built": 15, "unknown": 0}
+# which the Python engine records as the flow level of the value at the sink. A traced flow is
+# worth as much as the engine's confidence in the trace: medium when a call on the path was
+# resolved to a candidate definition only ("candidate"), not to one known function.
+_FLOW_EVIDENCE = {"traced": 30, "candidate": 15, "traced_medium": 15, "traced_low": 0, "built": 15, "unknown": 0}
+
+
+def is_candidate_call(f: Finding) -> bool:
+    """The trace crosses a call that was not resolved exactly (override candidates, or a name match)."""
+    via = f.context.get("via")
+    return isinstance(via, dict) and via.get("exact") is False
+
+
+def _traced_code(f: Finding) -> str:
+    if f.confidence is Confidence.HIGH:
+        return "traced"
+    if f.confidence is Confidence.MEDIUM:
+        return "candidate" if is_candidate_call(f) else "traced_medium"
+    return "traced_low"
 
 
 def _evidence(f: Finding, kind: str) -> Tuple[int, str]:
     flow = f.context.get("flow")
     if kind in DATAFLOW_KINDS and flow is not None:
         if f.trace and flow == "tainted":
-            code = "traced"
+            code = _traced_code(f)
         elif flow == "built":
             code = "built"
         else:
             code = "unknown"  # unknown origin, or a dangerous call whose input was not traced
         return _FLOW_EVIDENCE[code], code
     return _EVIDENCE[f.confidence], f.confidence.value
+
+
+def is_path_metadata_sink(f: Finding) -> bool:
+    """A path finding whose sink only tests existence or reads metadata (see python_kb.PATH_METADATA_*)."""
+    return kind_of(f) == "path" and kb.is_metadata_sink(str(f.context.get("sink") or ""))
+
 
 REMOTE, LOCAL, ROUTE, REPO, NONE = "remote", "local", "route", "repo", "none"
 _EXPOSURE = {REMOTE: 15, ROUTE: 5, REPO: 10, LOCAL: -10, NONE: 0}
@@ -150,6 +182,8 @@ def score(f: Finding, reason: Optional[Dict[str, str]] = None) -> Score:
     """Compute the deterministic score. ``reason`` maps factor keys to text (filled by explain)."""
     kind = kind_of(f)
     points, impact_class = _IMPACT_BY_KIND.get(kind, (_IMPACT_BY_SEVERITY[f.severity], "other"))
+    if is_path_metadata_sink(f):
+        points, impact_class = PATH_METADATA_IMPACT
     factors = [ScoreFactor("impact", points, impact_class)]
     factors.append(ScoreFactor("evidence", *_evidence(f, kind)))
 

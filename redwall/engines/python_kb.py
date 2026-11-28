@@ -167,6 +167,27 @@ PATH_METHODS = {
     "exists", "is_file", "is_dir", "read_text", "read_bytes", "write_text", "write_bytes",
     "open", "unlink", "rmdir", "mkdir", "touch", "iterdir", "stat", "rename", "glob", "rglob",
 }
+# Path sinks that only test whether a path exists or read its metadata (size, type). They do not open,
+# list, write, move or delete anything, so the most an attacker-controlled path gives is whether a file
+# exists. Still reported (the flow is real); triage ranks them below the other path sinks.
+PATH_METADATA_FUNCS = frozenset({
+    "os.path.exists", "os.path.lexists", "os.path.isfile", "os.path.isdir", "os.path.getsize", "os.stat",
+})
+PATH_METADATA_METHODS = frozenset({"exists", "is_file", "is_dir", "stat"})
+assert PATH_METADATA_FUNCS <= PATH_FUNCS and PATH_METADATA_METHODS <= PATH_METHODS
+
+
+def is_metadata_sink(sink: str) -> bool:
+    """True for a sink label (as findings record it: ``os.path.exists()``, ``.is_file()``) that only tests
+    existence or reads metadata."""
+    if not sink.endswith("()"):
+        return False
+    name = sink[:-2]
+    if name.startswith("."):  # a method called on a path object
+        return name[1:] in PATH_METADATA_METHODS
+    return name in PATH_METADATA_FUNCS
+
+
 SSRF_PREFIXES = ("requests.", "httpx.", "urllib.request.urlopen", "urllib3.request")
 SSRF_FUNCS = {"urlopen"}
 WEAK_HASHES = {"md5", "sha1"}

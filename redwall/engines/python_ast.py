@@ -589,6 +589,12 @@ _PERMISSIVE_REGEX = re.compile(r"\.\*|\.\+|\\S|\[\^")
 # --------------------------------------------------------------------------
 
 
+def _stronger_sink(new: str, old: str) -> bool:
+    """Two sinks of one rule reported at the same place: does ``new`` have the real effect and ``old`` not?
+    (``open()`` over ``os.path.exists()``; triage ranks existence and metadata checks lower.)"""
+    return kb.is_metadata_sink(old) and not kb.is_metadata_sink(new)
+
+
 @dataclass(frozen=True)
 class ParamSink:
     """A parameter of a project function reaches a sink inside it (phase 3 D5).
@@ -2341,7 +2347,13 @@ class _ModuleAnalyzer:
     def _collect(self, ps: ParamSink) -> None:
         assert self.collector is not None
         key = (ps.param, ps.rule_id, ps.site)
-        if key not in self.collector and len(self.collector) < _MAX_PARAM_SINKS:
+        old = self.collector.get(key)
+        if old is None:
+            if len(self.collector) < _MAX_PARAM_SINKS:
+                self.collector[key] = ps
+        elif _stronger_sink(ps.sink, old.sink) and (ps.exact or not old.exact):
+            # The parameter reaches several sinks of this rule that are all reported at the call site
+            # (`if os.path.exists(p): os.remove(p)`): keep the one with the real effect, triage ranks by it.
             self.collector[key] = ps
 
     def _report_at(self, rule_id: str, site: Tuple[str, int, int, Optional[int], str, Optional[str]],
@@ -2351,7 +2363,9 @@ class _ModuleAnalyzer:
         path, line, col, end_line, snippet, function = site
         key = (rule_id, path, line, col)
         old = self.findings.get(key)
-        if old is not None and old.confidence.rank >= confidence.rank:
+        if old is not None and old.confidence.rank >= confidence.rank and not (
+                old.confidence.rank == confidence.rank
+                and _stronger_sink(str(context.get("sink") or ""), str(old.context.get("sink") or ""))):
             return
         self.findings[key] = Finding(
             rule_id=rule.id, title=rule.title, message=message, severity=rule.severity, confidence=confidence,

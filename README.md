@@ -104,6 +104,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
 - **Risk puanı (0-100):** etki (CWE'ye göre, kod çalıştırma en üstte) + kanıt (girdi sink'e kadar izlendi mi) +
   maruziyet (HTTP isteği mi, yerel kullanıcı mı) + bağlam (test/örnek kodu daha aşağıda). Kademeler: P1 80-100,
   P2 60-79, P3 40-59, P4 0-39. Her terimin gerekçesi raporda yazar, aynı kod hep aynı sırayı verir.
+  Faz 3 D6'dan beri kanıt puanı motorun güvenini de yansıtıyor: hedefi kesin olmayan bir çağrı (birden çok aday
+  metot ya da adla eşleşme) üzerinden izlenen akış 30 yerine 15 alıyor. Yalnızca varlık veya üst veri kontrolü
+  yapan yol sink'leri (`os.path.exists()`, `Path.is_file()`, `os.stat()` ...) "dosya varlığı bilgisi" etki
+  sınıfında, 40 yerine 20 puanla sıralanıyor. İkisi de bulgu silmiyor, yalnızca sırayı değiştiriyor.
 - **Neden hâlâ açık:** her bulgu için izden kanıt, RedWall'un aradığı ama bu yolda bulamadığı önlemler, varsa yanlış
   türde bir temizleyici (`html.escape` SQL'i korumaz), analizin göremediği yerler ve nasıl kapatılacağı.
 - **Hiçbir şey gizlenmez:** susturulanlar ayrı bölümde, filtrelerle dışarıda kalanların sayısı raporda.
