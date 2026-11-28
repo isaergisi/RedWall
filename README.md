@@ -110,6 +110,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     için girdi olarak kalıyor). Sabit kısım `str.format` arkasında ve her yerde aynı sabit olan bir sınıf niteliğinde
     (`self.BASE_URL`) de bulunuyor. `"https://" + q`, `"https://api.example.com" + q` ve `urljoin(BASE, q)` SSRF
     olarak kalıyor.
+  - *SQL kaçışı ve tırnak bağlamı (Faz 3 D6e):* `MySQLdb.escape_string`, PyMySQL `escape_string` ve
+    `connection.escape_string` değeri yalnızca sorguda tırnak arasındaysa (`f"... where a = '{e}'"`, `%`,
+    `format`, `+`) SQL için temizliyor; `f"use {e}"`, `f"DROP USER {e}"` ve ters tırnak içi bulgu olarak kalıyor.
+    Sanitizer'lar kullanıcı girdisi olduğu bilinmeyen değerleri de temizliyor: `"ls " + shlex.quote(name)` bulgu değil.
 - **js2py ve koşullu çağrılar (Faz 3 D6):** `js2py.eval_js` ve `js2py.eval_js6` kod çalıştırma sink'i; js2py
   betiğin Python modüllerini içe aktarmasına izin veriyor. `(a if koşul else b)(x)` gibi adı olmayan bir çağrıda
   koşulun izin verdiği her dal çağrılan fonksiyon olarak kontrol ediliyor.

@@ -243,8 +243,10 @@ def _join(flows: Iterable[Flow], default: Flow = _CONST) -> Flow:
             f.value is not NOVALUE and type(f.value) is type(v0) and f.value == v0 for f in flows)
         return Flow(CONST, value=v0 if same else NOVALUE, tags=tags, origin=origin,
                     elems=_join_elems(flows), keys=_join_keys(flows))
+    # An unknown value cleared for a sink on every path stays cleared (phase 3 D6e).
+    safe = _intersect([f.safe_for for f in flows if f.level != CONST])
     return Flow(top, next((f.steps for f in flows if f.level == top), ()), tags=tags, origin=origin,
-                elems=_join_elems(flows), keys=_join_keys(flows))
+                elems=_join_elems(flows), keys=_join_keys(flows), safe_for=safe)
 
 
 def _join_elems(flows: List[Flow]) -> Optional[Tuple[Flow, ...]]:
@@ -325,15 +327,94 @@ def _fixed_origin(f: Flow) -> bool:
     return _ORIGIN in f.safe_for
 
 
+_SQL_ESCAPED = "sql-escaped"  # safe_for mark: escaped for a quoted SQL string literal (not a sink kind)
+_ESCAPED_PART = "sql-escaped-part"  # tag: a string built with an escaped part (look at the whole ``+`` chain)
+_QUOTES = ("'", '"')
+_PERCENT_FIELD = re.compile(r"%(\([^)]*\))?[-#0 +]*(\*|\d+)?(?:\.(\*|\d+))?[hlL]?(.)", re.S)
+
+
+def _quoted_slots(seq: Sequence[Any]) -> Set[int]:
+    """Positions of the values in ``seq`` (constant text items are ``str``, values anything else) that sit
+    inside a quoted SQL literal: the text before ends with a quote that opens a literal and the text after
+    starts with the same quote (phase 3 D6e)."""
+    out: Set[int] = set()
+    before = ""
+    for i, item in enumerate(seq):
+        if isinstance(item, str):
+            before += item
+            continue
+        prev = seq[i - 1] if i else None
+        nxt = seq[i + 1] if i + 1 < len(seq) else None
+        if isinstance(prev, str) and isinstance(nxt, str) and prev[-1:] in _QUOTES and nxt.startswith(prev[-1]):
+            if re.sub(r"\\.", "", before).count(prev[-1]) % 2 == 1:
+                out.add(i)
+    return out
+
+
+def _sql_quote(seq: Sequence[Any], flows: Sequence[Flow]) -> List[Flow]:
+    """``flows`` with the escaped values that ``seq`` places inside quotes cleared for SQL. ``seq[i]`` is
+    the constant text of part ``i``, ``None`` for a part whose text is changed on the way (``!r``, a format
+    spec) and anything else for a plain value."""
+    out = list(flows)
+    for i in _quoted_slots(seq):
+        if seq[i] is not None and _SQL_ESCAPED in out[i].safe_for:
+            out[i] = replace(out[i], safe_for=out[i].safe_for | {"sqli"})
+    return out
+
+
+def _text(f: Flow) -> Any:
+    """The constant text of a part, or a placeholder for a value."""
+    return f.value if f.level == CONST and isinstance(f.value, str) else True
+
+
+def _percent_seq(template: str, n: Optional[int]) -> Optional[Tuple[List[Any], List[int]]]:
+    """``template % values``: the text/value sequence and, for each value slot, its index among ``n``
+    values; None when the template uses keys or ``*`` widths or the count does not match."""
+    seq: List[Any] = []
+    slots: List[int] = []
+    pos = 0
+    for m in _PERCENT_FIELD.finditer(template):
+        seq.append(template[pos:m.start()])
+        pos = m.end()
+        if m.group(4) == "%":
+            seq.append("%")
+            continue
+        if m.group(1) or m.group(2) == "*" or m.group(3) == "*":
+            return None
+        slots.append(len(seq))
+        seq.append(True if m.group(4) == "s" and not m.group(2) and not m.group(3) else None)
+    seq.append(template[pos:])
+    if n is not None and len(slots) != n:
+        return None
+    # merge adjacent text so neighbours are single items
+    merged: List[Any] = []
+    index: List[int] = []
+    for i, item in enumerate(seq):
+        if isinstance(item, str) and merged and isinstance(merged[-1], str):
+            merged[-1] += item
+            continue
+        if i in slots:
+            index.append(len(merged))
+        merged.append(item)
+    return merged, index
+
+
 def _build(flows: Sequence[Flow]) -> Flow:
     """Combine the parts of a string-building expression."""
     top = _join(flows)
     # Text appended to a fixed origin cannot change the server: not SSRF, still request data for other sinks.
     origin = frozenset({"ssrf", _ORIGIN}) if flows and _fixed_origin(flows[0]) else frozenset()
+    # An escaped part is only safe where it is placed; the built string is not "escaped" itself.
+    part = frozenset({_ESCAPED_PART}) if any(_SQL_ESCAPED in f.safe_for or _ESCAPED_PART in f.tags
+                                             for f in flows) else frozenset()
     if top.level in (TAINTED, CONST):
         return replace(top, elems=None, keys=None, value=top.value if top.level == CONST else NOVALUE,
-                       safe_for=top.safe_for | origin if top.level == TAINTED else top.safe_for)
-    return Flow(BUILT, top.steps, origin=top.origin, safe_for=origin)
+                       safe_for=(top.safe_for | origin) - {_SQL_ESCAPED} if top.level == TAINTED else top.safe_for,
+                       tags=top.tags | part)
+    # A string built from constants and cleared unknown parts is cleared for the sinks every such part is
+    # cleared for: ``"ls " + shlex.quote(name)`` is safe for the shell whatever ``name`` is (phase 3 D6e).
+    cleared = _intersect([f.safe_for for f in flows if f.level != CONST])
+    return Flow(BUILT, top.steps, origin=top.origin, safe_for=(origin | cleared) - {_SQL_ESCAPED}, tags=part)
 
 
 def _with_step(flow: Flow, step: TraceStep) -> Flow:
@@ -1281,6 +1362,10 @@ class _ModuleAnalyzer:
             return scope.get(node.id, _UNKNOWN)
         if isinstance(node, ast.JoinedStr):
             parts = [self.flow(v, scope) for v in node.values]
+            if any(_SQL_ESCAPED in p.safe_for for p in parts):
+                parts = _sql_quote([None if isinstance(v, ast.FormattedValue) and _text(p) is True and (
+                    v.conversion not in (-1, None) or v.format_spec is not None) else _text(p)
+                    for v, p in zip(node.values, parts)], parts)
             out = _build(parts)
             vals = [_value(p) for p in parts]
             if out.level == CONST and all(isinstance(v, str) for v in vals):
@@ -1302,6 +1387,12 @@ class _ModuleAnalyzer:
                     return _const(out)
             if isinstance(node.op, ast.Add) and left.elems is not None and right.elems is not None:
                 return _container(elems=left.elems + right.elems)
+            if isinstance(node.op, ast.Add) and (_SQL_ESCAPED in left.safe_for | right.safe_for
+                                                 or _ESCAPED_PART in left.tags):
+                chain = self._add_chain(node, scope)  # "... '" + escaped + "' ..."
+                return _build(_sql_quote([_text(f) for f in chain], chain))
+            if isinstance(node.op, ast.Mod) and isinstance(lv, str):
+                right = self._percent_args(lv, node.right, right)
             if isinstance(node.op, (ast.Add, ast.Mod)):
                 return _build([left, right])
             return replace(_join([left, right]), elems=None, keys=None, value=NOVALUE)
@@ -1476,11 +1567,83 @@ class _ModuleAnalyzer:
             return _CONST
         return _UNKNOWN
 
+    def _add_chain(self, node: ast.expr, scope: Scope) -> List[Flow]:
+        """The operands of ``a + b + c`` from left to right."""
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return self._add_chain(node.left, scope) + self._add_chain(node.right, scope)
+        return [self.flow(node, scope)]
+
+    def _percent_args(self, template: str, rnode: ast.expr, rflow: Flow) -> Flow:
+        """``template % values`` with the escaped values placed inside quotes cleared for SQL."""
+        single = False
+        if rflow.elems is not None:
+            flows = list(rflow.elems)
+        elif rflow.keys is not None or isinstance(rnode, (ast.Tuple, ast.Dict)):
+            return rflow
+        else:
+            flows, single = [rflow], True
+        if not any(_SQL_ESCAPED in f.safe_for for f in flows):
+            return rflow
+        parsed = _percent_seq(template, len(flows))
+        if parsed is None:
+            return rflow
+        seq, index = parsed
+        parts = [_CONST] * len(seq)
+        for k, pos in enumerate(index):
+            parts[pos] = flows[k]
+        cleared = _sql_quote(seq, parts)
+        new = [cleared[pos] for pos in index]
+        return new[0] if single else _container(elems=tuple(new))
+
+    def _format_args(self, template: str, node: ast.Call, args: List[Flow], arg_flows: List[Flow]) -> List[Flow]:
+        """``template.format(...)`` arguments, with each escaped argument cleared for SQL when every field
+        that uses it is inside quotes."""
+        names = {k.arg: len(args) + i for i, k in enumerate(node.keywords) if k.arg}
+        seq: List[Any] = []
+        refs: List[Optional[int]] = []
+        auto = 0
+        try:
+            for literal, field, spec, conv in string.Formatter().parse(template):
+                if literal:
+                    seq.append(literal)
+                    refs.append(None)
+                if field is None:
+                    continue
+                if field == "" or field.isdigit():
+                    idx: Optional[int] = int(field) if field else auto
+                    auto += not field
+                    if idx >= len(args):  # type: ignore[operator]
+                        idx = None
+                else:
+                    idx = names.get(field)  # also None for "0.attr" / "a[0]"
+                seq.append(True if idx is not None and not spec and conv in (None, "s") else None)
+                refs.append(idx)
+        except (ValueError, IndexError):
+            return arg_flows
+        quoted = _quoted_slots(seq)
+        out = list(arg_flows)
+        for idx in {r for r in refs if r is not None}:
+            uses = [i for i, r in enumerate(refs) if r == idx]
+            if all(i in quoted and seq[i] is True for i in uses) and _SQL_ESCAPED in out[idx].safe_for:
+                out[idx] = replace(out[idx], safe_for=out[idx].safe_for | {"sqli"})
+        return out
+
     def _call_flow(self, node: ast.Call, scope: Scope) -> Flow:
         name = self.resolve(node.func) or ""
         method = node.func.attr if isinstance(node.func, ast.Attribute) else ""
         args = [self.flow(a, scope) for a in node.args]
         arg_flows = args + [self.flow(k.value, scope) for k in node.keywords]
+
+        # MySQL escaping: safe for SQL only inside a quoted literal (checked where the string is built).
+        if args and (name in kb.SQL_ESCAPE_FUNCS or (
+                method in kb.SQL_ESCAPE_METHODS and self.resolve_call(node, name, method, scope) is None)):
+            first = args[0]
+            if first.level == CONST:
+                return _CONST
+            return replace(first, elems=None, keys=None, value=NOVALUE, safe_for=first.safe_for | {_SQL_ESCAPED},
+                           steps=first.steps + (self._step(node.lineno, f"escaped by `{name or method}()` (safe for "
+                                                                       "SQL only inside quotes)", "sanitizer"),)
+                           if first.level == TAINTED else first.steps)
 
         # Sanitizers.
         kinds = kb.SANITIZERS.get(name) or (kb.name_sanitizer(name) if name else frozenset())
@@ -1497,7 +1660,9 @@ class _ModuleAnalyzer:
             if first.level == TAINTED:
                 return replace(first, safe_for=first.safe_for | kinds, elems=None, keys=None,
                                steps=first.steps + (self._step(node.lineno, f"escaped by `{name}()` (safe for {', '.join(sorted(kinds))} only)", "sanitizer"),))
-            return replace(first, elems=None, keys=None) if first.level != CONST else _CONST
+            # An unknown value is cleared for the same sinks (phase 3 D6e).
+            return replace(first, elems=None, keys=None, safe_for=first.safe_for | kinds) \
+                if first.level != CONST else _CONST
 
         # Containers and parser objects.
         if name in ("list", "tuple") and len(args) <= 1:
@@ -1628,6 +1793,8 @@ class _ModuleAnalyzer:
             if receiver.elems is not None or receiver.keys is not None:
                 return self._container_read(receiver, method, args, node)
             if method in kb.STRING_BUILD_METHODS:
+                if method == "format" and isinstance(rv, str) and any(_SQL_ESCAPED in a.safe_for for a in arg_flows):
+                    arg_flows = self._format_args(rv, node, args, arg_flows)
                 out = _build([replace(receiver, elems=None, keys=None)] + [_collapse(a) if a.elems is not None or a.keys is not None else a for a in arg_flows])
                 if method == "format" and isinstance(rv, str) and out.level in (BUILT, TAINTED):
                     named = {k.arg: self.flow(k.value, scope) for k in node.keywords if k.arg}
