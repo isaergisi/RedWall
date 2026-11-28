@@ -6,7 +6,7 @@
     "esphome": {
       "d5": {
         "findings": 9,
-        "seconds": 4.0,
+        "seconds": 4.3,
         "fixed_findings": 9,
         "by_priority": {
           "P1": 0,
@@ -23,9 +23,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 9,
-        "seconds": 4.2,
+        "seconds": 4.1,
+        "fixed_findings": 9,
+        "by_priority": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 1,
+          "P4": 8
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 4117/4118, 2 import cycles",
+            "files": 1088
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 9,
+        "seconds": 4.3,
         "fixed_findings": 9,
         "by_priority": {
           "P1": 0,
@@ -46,7 +65,7 @@
     "invokeai": {
       "d5": {
         "findings": 43,
-        "seconds": 3.5,
+        "seconds": 4.0,
         "fixed_findings": 43,
         "by_priority": {
           "P1": 19,
@@ -63,9 +82,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 43,
-        "seconds": 3.3,
+        "seconds": 3.5,
+        "fixed_findings": 43,
+        "by_priority": {
+          "P1": 8,
+          "P2": 16,
+          "P3": 19,
+          "P4": 0
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 1284/1311, 4 import cycles",
+            "files": 451
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 43,
+        "seconds": 3.2,
         "fixed_findings": 43,
         "by_priority": {
           "P1": 8,
@@ -86,7 +124,7 @@
     "jupyterserver": {
       "d5": {
         "findings": 5,
-        "seconds": 1.0,
+        "seconds": 1.1,
         "fixed_findings": 5,
         "by_priority": {
           "P1": 0,
@@ -103,9 +141,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 5,
-        "seconds": 1.3,
+        "seconds": 1.1,
+        "fixed_findings": 5,
+        "by_priority": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 0,
+          "P4": 5
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 165/167, 2 import cycles",
+            "files": 88
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 5,
+        "seconds": 1.1,
         "fixed_findings": 5,
         "by_priority": {
           "P1": 0,
@@ -126,7 +183,7 @@
     "mobsf": {
       "d5": {
         "findings": 97,
-        "seconds": 3.2,
+        "seconds": 2.9,
         "fixed_findings": 97,
         "by_priority": {
           "P1": 81,
@@ -143,9 +200,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 97,
-        "seconds": 3.1,
+        "seconds": 2.9,
+        "fixed_findings": 97,
+        "by_priority": {
+          "P1": 42,
+          "P2": 45,
+          "P3": 3,
+          "P4": 7
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 409/409",
+            "files": 143
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 97,
+        "seconds": 2.6,
         "fixed_findings": 97,
         "by_priority": {
           "P1": 42,
@@ -166,7 +242,7 @@
     "mindsdb": {
       "d5": {
         "findings": 87,
-        "seconds": 5.8,
+        "seconds": 6.4,
         "fixed_findings": 87,
         "by_priority": {
           "P1": 18,
@@ -183,7 +259,26 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
+        "findings": 87,
+        "seconds": 5.0,
+        "fixed_findings": 87,
+        "by_priority": {
+          "P1": 4,
+          "P2": 14,
+          "P3": 59,
+          "P4": 10
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 2584/2592, 2 import cycles",
+            "files": 1200
+          }
+        ]
+      },
+      "d6pr1-b": {
         "findings": 87,
         "seconds": 5.4,
         "fixed_findings": 87,
@@ -206,6 +301,25 @@
     "streamlit": {
       "d5": {
         "findings": 27,
+        "seconds": 2.3,
+        "fixed_findings": 27,
+        "by_priority": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 5,
+          "P4": 22
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 965/1119, 2 import cycles",
+            "files": 197
+          }
+        ]
+      },
+      "d6pr1-a": {
+        "findings": 27,
         "seconds": 1.9,
         "fixed_findings": 27,
         "by_priority": {
@@ -223,9 +337,9 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-b": {
         "findings": 27,
-        "seconds": 2.1,
+        "seconds": 1.9,
         "fixed_findings": 27,
         "by_priority": {
           "P1": 0,
@@ -246,7 +360,7 @@
     "mlflow": {
       "d5": {
         "findings": 26,
-        "seconds": 5.3,
+        "seconds": 5.6,
         "fixed_findings": 26,
         "by_priority": {
           "P1": 5,
@@ -263,9 +377,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 26,
-        "seconds": 5.4,
+        "seconds": 4.4,
+        "fixed_findings": 26,
+        "by_priority": {
+          "P1": 5,
+          "P2": 3,
+          "P3": 11,
+          "P4": 7
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 2560/2741, 8 import cycles",
+            "files": 464
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 26,
+        "seconds": 4.9,
         "fixed_findings": 26,
         "by_priority": {
           "P1": 5,
@@ -286,7 +419,7 @@
     "litellm": {
       "d5": {
         "findings": 45,
-        "seconds": 6.5,
+        "seconds": 6.1,
         "fixed_findings": 45,
         "by_priority": {
           "P1": 4,
@@ -303,9 +436,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 45,
         "seconds": 6.8,
+        "fixed_findings": 45,
+        "by_priority": {
+          "P1": 4,
+          "P2": 1,
+          "P3": 0,
+          "P4": 40
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 1016/1062, 2 import cycles",
+            "files": 303
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 45,
+        "seconds": 6.1,
         "fixed_findings": 45,
         "by_priority": {
           "P1": 4,
@@ -326,7 +478,7 @@
     "copyparty": {
       "d5": {
         "findings": 14,
-        "seconds": 2.7,
+        "seconds": 2.9,
         "fixed_findings": 14,
         "by_priority": {
           "P1": 0,
@@ -343,9 +495,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 14,
         "seconds": 2.8,
+        "fixed_findings": 14,
+        "by_priority": {
+          "P1": 0,
+          "P2": 1,
+          "P3": 5,
+          "P4": 8
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 162/189, 1 import cycle",
+            "files": 55
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 14,
+        "seconds": 2.6,
         "fixed_findings": 14,
         "by_priority": {
           "P1": 0,
@@ -383,7 +554,26 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
+        "findings": 9,
+        "seconds": 0.1,
+        "fixed_findings": 7,
+        "by_priority": {
+          "P1": 0,
+          "P2": 0,
+          "P3": 8,
+          "P4": 1
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 26/26",
+            "files": 16
+          }
+        ]
+      },
+      "d6pr1-b": {
         "findings": 9,
         "seconds": 0.1,
         "fixed_findings": 7,
@@ -406,7 +596,7 @@
     "geonode": {
       "d5": {
         "findings": 54,
-        "seconds": 6.6,
+        "seconds": 7.5,
         "fixed_findings": 54,
         "by_priority": {
           "P1": 18,
@@ -423,9 +613,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 54,
         "seconds": 6.3,
+        "fixed_findings": 54,
+        "by_priority": {
+          "P1": 5,
+          "P2": 18,
+          "P3": 25,
+          "P4": 6
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 1638/1662, 4 import cycles",
+            "files": 928
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 54,
+        "seconds": 6.1,
         "fixed_findings": 54,
         "by_priority": {
           "P1": 5,
@@ -446,7 +655,7 @@
     "fides": {
       "d5": {
         "findings": 15,
-        "seconds": 2.1,
+        "seconds": 2.3,
         "fixed_findings": 15,
         "by_priority": {
           "P1": 3,
@@ -463,9 +672,28 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
         "findings": 15,
-        "seconds": 2.4,
+        "seconds": 2.2,
+        "fixed_findings": 15,
+        "by_priority": {
+          "P1": 2,
+          "P2": 1,
+          "P3": 10,
+          "P4": 2
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 1645/1645, 3 import cycles",
+            "files": 487
+          }
+        ]
+      },
+      "d6pr1-b": {
+        "findings": 15,
+        "seconds": 2.2,
         "fixed_findings": 15,
         "by_priority": {
           "P1": 2,
@@ -503,7 +731,26 @@
           }
         ]
       },
-      "d6pr1": {
+      "d6pr1-a": {
+        "findings": 16,
+        "seconds": 0.2,
+        "fixed_findings": 16,
+        "by_priority": {
+          "P1": 3,
+          "P2": 3,
+          "P3": 6,
+          "P4": 4
+        },
+        "engines": [
+          {
+            "name": "python-ast",
+            "status": "ok",
+            "detail": "project imports resolved: 37/37, 1 import cycle",
+            "files": 17
+          }
+        ]
+      },
+      "d6pr1-b": {
         "findings": 16,
         "seconds": 0.2,
         "fixed_findings": 16,
@@ -547,7 +794,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -587,7 +850,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -627,7 +906,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -675,7 +970,31 @@
           },
           "fixed_release_still_flagged": true
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": true,
+          "only_shared_sink": false,
+          "rule": "RW-PY-OPENREDIRECT",
+          "line": 62,
+          "confidence": "high",
+          "of": 97,
+          "rank": 84,
+          "tier": "P2",
+          "score": 65,
+          "vulnerable": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": true
+          },
+          "fixed": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": true
+          },
+          "fixed_release_still_flagged": true
+        },
+        "d6pr1-b": {
           "detected": true,
           "only_shared_sink": false,
           "rule": "RW-PY-OPENREDIRECT",
@@ -723,7 +1042,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -763,7 +1098,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -803,7 +1154,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": true,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": true,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": true,
@@ -843,7 +1210,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -883,7 +1266,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -931,7 +1330,31 @@
           },
           "fixed_release_still_flagged": true
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": true,
+          "only_shared_sink": false,
+          "rule": "RW-PY-SQLI",
+          "line": 22,
+          "confidence": "medium",
+          "of": 9,
+          "rank": 1,
+          "tier": "P3",
+          "score": 57,
+          "vulnerable": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": false
+          },
+          "fixed": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": false
+          },
+          "fixed_release_still_flagged": true
+        },
+        "d6pr1-b": {
           "detected": true,
           "only_shared_sink": false,
           "rule": "RW-PY-SQLI",
@@ -979,7 +1402,23 @@
           },
           "fixed_release_still_flagged": null
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": false,
+          "vulnerable": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed": {
+            "file": false,
+            "vuln": false,
+            "exact": false,
+            "flow": false
+          },
+          "fixed_release_still_flagged": null
+        },
+        "d6pr1-b": {
           "detected": false,
           "vulnerable": {
             "file": false,
@@ -1027,7 +1466,31 @@
           },
           "fixed_release_still_flagged": true
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": true,
+          "only_shared_sink": false,
+          "rule": "RW-PY-PATH",
+          "line": 170,
+          "confidence": "high",
+          "of": 15,
+          "rank": 3,
+          "tier": "P2",
+          "score": 65,
+          "vulnerable": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": true
+          },
+          "fixed": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": true
+          },
+          "fixed_release_still_flagged": true
+        },
+        "d6pr1-b": {
           "detected": true,
           "only_shared_sink": false,
           "rule": "RW-PY-PATH",
@@ -1083,7 +1546,31 @@
           },
           "fixed_release_still_flagged": true
         },
-        "d6pr1": {
+        "d6pr1-a": {
+          "detected": true,
+          "only_shared_sink": false,
+          "rule": "RW-PY-PATH",
+          "line": 430,
+          "confidence": "high",
+          "of": 16,
+          "rank": 1,
+          "tier": "P1",
+          "score": 85,
+          "vulnerable": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": true
+          },
+          "fixed": {
+            "file": true,
+            "vuln": true,
+            "exact": true,
+            "flow": false
+          },
+          "fixed_release_still_flagged": true
+        },
+        "d6pr1-b": {
           "detected": true,
           "only_shared_sink": false,
           "rule": "RW-PY-PATH",
@@ -1149,7 +1636,45 @@
         "f1": 0.333
       }
     },
-    "d6pr1": {
+    "d6pr1-a": {
+      "file": {
+        "tp": 5,
+        "fp": 5,
+        "tn": 8,
+        "fn": 8,
+        "precision": 0.5,
+        "recall": 0.385,
+        "f1": 0.435
+      },
+      "vuln": {
+        "tp": 4,
+        "fp": 4,
+        "tn": 9,
+        "fn": 9,
+        "precision": 0.5,
+        "recall": 0.308,
+        "f1": 0.381
+      },
+      "exact": {
+        "tp": 4,
+        "fp": 4,
+        "tn": 9,
+        "fn": 9,
+        "precision": 0.5,
+        "recall": 0.308,
+        "f1": 0.381
+      },
+      "flow": {
+        "tp": 3,
+        "fp": 2,
+        "tn": 11,
+        "fn": 10,
+        "precision": 0.6,
+        "recall": 0.231,
+        "f1": 0.333
+      }
+    },
+    "d6pr1-b": {
       "file": {
         "tp": 5,
         "fp": 5,
