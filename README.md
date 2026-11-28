@@ -105,6 +105,11 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     `session.get(Model, x)` ve `get_object_or_404` istekteki değeri yalnızca hangi satırın okunacağını seçmek için
     kullanıyor; satırın alanları kullanıcı girdisi sayılmıyor, "bilinmeyen" oluyor. Yazma metotları ve projenin
     kendi manager metotları önceki gibi izleniyor.
+  - *Sabit sunucu (Faz 3 D6f):* `"https://api.example.com/items/" + q` gibi şema ve sunucusu kodda yazılı, ardından
+    `/`, `?` ya da `#` gelen bir URL'ye eklenen girdi sunucuyu değiştiremediği için SSRF sayılmıyor (diğer sink'ler
+    için girdi olarak kalıyor). Sabit kısım `str.format` arkasında ve her yerde aynı sabit olan bir sınıf niteliğinde
+    (`self.BASE_URL`) de bulunuyor. `"https://" + q`, `"https://api.example.com" + q` ve `urljoin(BASE, q)` SSRF
+    olarak kalıyor.
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).
