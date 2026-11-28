@@ -36,6 +36,7 @@ import ast
 import gc
 import operator
 import re
+import string
 import warnings
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -284,13 +285,55 @@ def _collapse(flow: Flow, *more: Flow) -> Flow:
     return replace(j, level=lvl, elems=None, keys=None, value=NOVALUE, tags=flow.tags)
 
 
+# A URL whose scheme and host are written in the code, followed by a path, query or fragment separator:
+# whatever comes after it can change the path but not the server (phase 3 D6f). "https://{}/" and
+# "https://%s/" are templates for the host, not a fixed host.
+_FIXED_ORIGIN = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://[^/?#\s{}%@\\]+[/?#]")
+
+
+_ORIGIN = "fixed-origin"  # safe_for mark: the string starts with a fixed scheme and host (not a sink kind)
+
+
+def _format_prefix(template: str, args: Sequence[Flow], named: Dict[str, Flow]) -> str:
+    """The text ``template.format(*args, **named)`` is known to start with: literal text and fields whose
+    argument is a constant string, up to the first field that is not."""
+    out: List[str] = []
+    auto = 0
+    try:
+        for literal, field, _spec, conv in string.Formatter().parse(template):
+            out.append(literal)
+            if field is None:
+                continue
+            if field == "":
+                flow, auto = (args[auto] if auto < len(args) else None), auto + 1
+            elif field.isdigit():
+                flow = args[int(field)] if int(field) < len(args) else None
+            else:
+                flow = named.get(field)
+            v = _value(flow) if flow is not None else NOVALUE
+            if not isinstance(v, str) or conv not in (None, "s"):
+                break
+            out.append(v)
+    except (ValueError, IndexError):
+        return ""
+    return "".join(out)
+
+
+def _fixed_origin(f: Flow) -> bool:
+    if f.level == CONST:
+        return isinstance(f.value, str) and bool(_FIXED_ORIGIN.match(f.value))
+    return _ORIGIN in f.safe_for
+
+
 def _build(flows: Sequence[Flow]) -> Flow:
     """Combine the parts of a string-building expression."""
     top = _join(flows)
+    # Text appended to a fixed origin cannot change the server: not SSRF, still request data for other sinks.
+    origin = frozenset({"ssrf", _ORIGIN}) if flows and _fixed_origin(flows[0]) else frozenset()
     if top.level in (TAINTED, CONST):
-        return replace(top, elems=None, keys=None,
-                       value=top.value if top.level == CONST else NOVALUE)
-    return Flow(BUILT, top.steps, origin=top.origin)
+        return replace(top, elems=None, keys=None, value=top.value if top.level == CONST else NOVALUE,
+                       safe_for=top.safe_for | origin if top.level == TAINTED else top.safe_for)
+    return Flow(BUILT, top.steps, origin=top.origin, safe_for=origin)
 
 
 def _with_step(flow: Flow, step: TraceStep) -> Flow:
@@ -736,6 +779,9 @@ class _Project:
         self._bases: Dict[str, List[str]] = {}
         self._mro: Dict[str, List[str]] = {}
         self._subclasses: Optional[Dict[str, List[str]]] = None
+        self._consts: Dict[Tuple[str, str], Any] = {}
+        self._attrs: Dict[str, Tuple[Dict[str, Any], FrozenSet[str]]] = {}
+        self._family: Dict[str, List[str]] = {}
         self._cache: Dict[int, Optional[Summary]] = {}
         self._busy: Set[int] = set()
         self._stack: List[int] = []                       # summaries being computed, outermost first
@@ -862,6 +908,59 @@ class _Project:
             if hit is not None:
                 return hit
         return None
+
+    def subclasses(self, cls: str) -> List[str]:
+        """Every project subclass of ``cls`` (transitively, at most 64)."""
+        self.overrides(cls, "")  # builds the subclass index
+        out: List[str] = []
+        stack = list(self._subclasses.get(cls, []))  # type: ignore[union-attr]
+        while stack and len(out) < 64:
+            c = stack.pop()
+            if c not in out:
+                out.append(c)
+                stack.extend(self._subclasses.get(c, []))  # type: ignore[union-attr]
+        return out
+
+    def _class_attrs(self, cls: str) -> Tuple[Dict[str, Any], FrozenSet[str]]:
+        """Constants assigned in the class body (NOVALUE when not a constant), and the attribute names stored
+        through ``obj.attr = ...`` anywhere in the class's methods."""
+        hit = self._attrs.get(cls)
+        if hit is None:
+            consts: Dict[str, Any] = {}
+            stored: Set[str] = set()
+            found = self.class_defs.get(cls)
+            for node in (found[1].body if found is not None else []):
+                if isinstance(node, ast.Assign):
+                    for t in node.targets:
+                        if isinstance(t, ast.Name):
+                            consts[t.id] = node.value.value if isinstance(node.value, ast.Constant) else NOVALUE
+                elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    consts[node.target.id] = node.value.value if isinstance(node.value, ast.Constant) else NOVALUE
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    stored.update(n.attr for n in ast.walk(node)
+                                  if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store))
+            hit = self._attrs[cls] = (consts, frozenset(stored))
+        return hit
+
+    def class_constant(self, cls: str, attr: str) -> Any:
+        """The value of a class attribute that is the same constant string on ``cls``, its bases and its
+        subclasses and is never assigned through ``obj.attr = ...`` in their methods
+        (``BASE_URL = "https://api.example.com/v3"``), else NOVALUE (phase 3 D6f)."""
+        key = (cls, attr)
+        if key not in self._consts:
+            family = self._family.get(cls)
+            if family is None:
+                family = self._family[cls] = self.mro(cls) + self.subclasses(cls)
+            values: List[Any] = []
+            for c in family:
+                consts, stored = self._class_attrs(c)
+                if attr in stored:
+                    values.append(NOVALUE)
+                elif attr in consts:
+                    values.append(consts[attr])
+            ok = values and all(isinstance(v, str) and v == values[0] for v in values)
+            self._consts[key] = values[0] if ok else NOVALUE
+        return self._consts[key]
 
     def overrides(self, cls: str, method: str) -> List[Tuple["_Module", ast.AST]]:
         """Definitions of ``method`` in subclasses of ``cls`` (dynamic dispatch on ``self``)."""
@@ -1213,8 +1312,18 @@ class _ModuleAnalyzer:
             if d and d in scope:
                 return scope[d]
             base = self.flow(node.value, scope)
-            return replace(base, elems=None, keys=None, value=NOVALUE, tags=frozenset()) \
-                if base.level == TAINTED else _UNKNOWN
+            if base.level == TAINTED:
+                return replace(base, elems=None, keys=None, value=NOVALUE, tags=frozenset())
+            # self.BASE_URL, Client.BASE_URL: a class attribute that is the same constant everywhere.
+            classes = [t[len(_CLS):] for t in base.tags if t.startswith(_CLS)]
+            if not classes and isinstance(node.value, ast.Name) and node.value.id not in scope:
+                named = self._class_named(self.resolve(node.value) or "")
+                classes = [named] if named else []
+            if len(classes) == 1:
+                v = self.project.class_constant(classes[0], node.attr)
+                if v is not NOVALUE:
+                    return _const(v)
+            return _UNKNOWN
         if isinstance(node, ast.Subscript):
             return self._subscript_flow(node, scope)
         if isinstance(node, (ast.List, ast.Tuple)):
@@ -1520,6 +1629,11 @@ class _ModuleAnalyzer:
                 return self._container_read(receiver, method, args, node)
             if method in kb.STRING_BUILD_METHODS:
                 out = _build([replace(receiver, elems=None, keys=None)] + [_collapse(a) if a.elems is not None or a.keys is not None else a for a in arg_flows])
+                if method == "format" and isinstance(rv, str) and out.level in (BUILT, TAINTED):
+                    named = {k.arg: self.flow(k.value, scope) for k in node.keywords if k.arg}
+                    head = _format_prefix(rv, args, named)
+                    if head and _FIXED_ORIGIN.match(head):  # "{0}/projects/{1}".format(BASE_URL, x)
+                        out = replace(out, safe_for=out.safe_for | {"ssrf", _ORIGIN})
                 if method == "replace" and out.level == TAINTED and len(args) >= 2:
                     old, new = _value(args[0]), _value(args[1])
                     if isinstance(old, str) and isinstance(new, str) and old in ("'", '"') and old not in new:
