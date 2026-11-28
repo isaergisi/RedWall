@@ -110,6 +110,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
   Yalnızca varlık veya üst veri kontrolü yapan yol sink'leri (`os.path.exists()`, `Path.is_file()`, `os.stat()`
   ...) "dosya varlığı bilgisi" etki sınıfında, 40 yerine 20 puanla sıralanıyor. İkisi de bulgu silmiyor, yalnızca
   sırayı ve güveni değiştiriyor.
+- **Aynı akışın grupları:** aynı değer aynı yoldan bir fonksiyondaki birden çok sink'e ulaşıyorsa (aynı kural,
+  aynı etki sınıfı, aynı güven, sink'e kadar aynı iz) bulgular bir grupta birbirine bağlanıyor. Hiçbir bulgu
+  silinmiyor, puanı ya da önceliği değişmiyor; rapor ayrıca her grubu bir kez sayan "incelenecek kalem" sayısını
+  veriyor. Farklı kurallar, etki sınıfları, güven seviyeleri, fonksiyonlar ya da yollar hiçbir zaman gruplanmıyor.
 - **Neden hâlâ açık:** her bulgu için izden kanıt, RedWall'un aradığı ama bu yolda bulamadığı önlemler, varsa yanlış
   türde bir temizleyici (`html.escape` SQL'i korumaz), analizin göremediği yerler ve nasıl kapatılacağı.
 - **Hiçbir şey gizlenmez:** susturulanlar ayrı bölümde, filtrelerle dışarıda kalanların sayısı raporda.

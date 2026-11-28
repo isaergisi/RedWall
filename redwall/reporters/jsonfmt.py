@@ -16,6 +16,7 @@ def _summary(result: ScanResult) -> dict:
     }
     if any(f.triage for f in result.findings):
         out["by_priority"] = result.counts_by_tier()
+        out["grouping"] = result.grouping_summary()
     return out
 
 

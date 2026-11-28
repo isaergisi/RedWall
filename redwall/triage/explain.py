@@ -190,6 +190,12 @@ _S = {
         "name_match": "The call at {call} was matched to `{callee}()` by method name only ({resolution}); the type "
                       "of the object is unknown, so the call may not reach this method at all. The finding therefore "
                       "has medium confidence and is ranked below a flow whose target is known.",
+        "group_head": "The same input takes the same path to {n} more sink(s) in this function: {others}. Each is "
+                      "listed with its own priority; fixing one sink does not fix the others, validating the value "
+                      "before it reaches them closes all of them.",
+        "group_member": "Same flow as the finding at line {line} (`{sink}`): the same input takes the same path to "
+                        "several sinks in this function. Each is listed with its own priority.",
+        "group_other": "`{sink}` at line {line}",
         "metadata": "`{sink}` only checks whether the path exists or reads its metadata; it does not open, list, "
                     "change or delete the file, so the finding is ranked as file-existence information, below the "
                     "other path sinks.",
@@ -224,6 +230,12 @@ _S = {
         "name_match": "{call} konumundaki çağrı `{callee}()` metoduna yalnızca metot adıyla eşlendi ({resolution}); "
                       "nesnenin tipi bilinmiyor, yani çağrı bu metoda hiç gitmiyor olabilir. Bu yüzden bulgu orta "
                       "güvenli ve hedefi bilinen bir akışın altında sıralanıyor.",
+        "group_head": "Aynı girdi aynı yoldan bu fonksiyondaki {n} sink'e daha ulaşıyor: {others}. Her biri kendi "
+                      "önceliğiyle listeleniyor; bir sink'i düzeltmek diğerlerini düzeltmez, değeri sink'lere "
+                      "ulaşmadan doğrulamak hepsini kapatır.",
+        "group_member": "{line}. satırdaki bulguyla (`{sink}`) aynı akış: aynı girdi aynı yoldan bu fonksiyondaki "
+                        "birden çok sink'e ulaşıyor. Her biri kendi önceliğiyle listeleniyor.",
+        "group_other": "{line}. satırdaki `{sink}`",
         "metadata": "`{sink}` yalnızca yolun var olup olmadığına bakıyor ya da üst verisini okuyor; dosyayı açmıyor, "
                     "listelemiyor, değiştirmiyor ya da silmiyor. Bu yüzden bulgu \"dosya varlığı bilgisi\" olarak "
                     "diğer yol sink'lerinin altında sıralanıyor.",
@@ -335,3 +347,18 @@ def why_open(f: Finding, s: Score, lang: str) -> List[str]:
 
 def remediation_for(rule_remediation: Dict[str, str], f: Finding) -> str:
     return rule_remediation.get(f.rule_id, "")
+
+
+def group_line(f: Finding, members: List[Finding], lang: str) -> str:
+    """The why-open sentence for a finding in a group (``members`` ordered by rank, the head first)."""
+    t = _S[_lang(lang)]
+
+    def sink(g: Finding) -> str:
+        return str(g.context.get("sink") or g.snippet or g.rule_id)
+
+    head = members[0]
+    if f is not head:
+        return t["group_member"].format(line=head.line, sink=sink(head))
+    others = [g for g in members if g is not f]
+    return t["group_head"].format(n=len(others), others=", ".join(
+        t["group_other"].format(sink=sink(g), line=g.line) for g in others))

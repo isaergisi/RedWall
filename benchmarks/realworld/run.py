@@ -183,6 +183,7 @@ def main() -> int:
             label: {"findings": len(s["findings"]), "seconds": s.get("_seconds"),
                     "fixed_findings": len(fixed[label]["findings"]) if label in fixed else None,
                     "by_priority": s.get("summary", {}).get("by_priority"),
+                    "grouping": s.get("summary", {}).get("grouping"),
                     "engines": s.get("engines")}
             for label, s in scans.items()}
         for case in manifest["cases"]:
@@ -274,7 +275,10 @@ def render_metrics(results: dict, labels: List[str]) -> List[str]:
     for label in labels:
         n = sum(p[label]["findings"] for p in results["projects"].values() if label in p)
         secs = sum(p[label].get("seconds") or 0 for p in results["projects"].values() if label in p)
-        totals.append(f"{label}: {n} findings on the vulnerable trees" + (f", {secs:.0f} s" if secs else ""))
+        groupings = [p[label].get("grouping") for p in results["projects"].values() if label in p]
+        items = sum(g["items"] for g in groupings if g) if groupings and all(groupings) else None
+        totals.append(f"{label}: {n} findings on the vulnerable trees" + (f", {secs:.0f} s" if secs else "")
+                      + (f", {items} items when each group of one flow counts once" if items is not None else ""))
     return lines + ["", "; ".join(totals),
                     "FP/TN come from the fixed trees: precision here is case-level against the fixed release."]
 

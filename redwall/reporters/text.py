@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import List
 
 from ..models import Finding, ScanResult, Severity
-from .labels import labels
+from .labels import grouped_line, labels
 
 _COLORS = {
     Severity.CRITICAL: "\033[1;35m",
@@ -71,6 +71,9 @@ def render_text(result: ScanResult, color: bool = False, lang: str = "en", brief
     if result.findings and all(f.triage for f in result.findings):
         tiers = result.counts_by_tier()
         lines.append("Priority: " + ", ".join(f"{n} {t}" for t, n in tiers.items() if n) + f"  [{lab['tiers']}]")
+        grouped = grouped_line(result.grouping_summary(), lang)
+        if grouped:
+            lines.append(grouped)
     if result.filtered:
         lines.append(c(_DIM, "note: " + lab["filtered"].format(n=result.filtered)))
     for note in result.notes:
