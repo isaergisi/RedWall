@@ -1762,6 +1762,7 @@ class _ModuleAnalyzer:
                 and not _is_staticmethod(fn):
             # The first parameter of a method is an instance of the class (or the class itself).
             scope[positional[0].arg] = self._instance(self.class_stack[-1], receiver=True)
+        grpc = self._grpc_request_param(fn, positional)
         fastapi = is_route and self.module.imports("fastapi")
         defaults: Dict[str, ast.expr] = dict(zip([a.arg for a in positional[len(positional) - len(args.defaults):]],
                                                  args.defaults))
@@ -1770,7 +1771,10 @@ class _ModuleAnalyzer:
             if a.arg in ("self", "cls"):
                 continue
             known = self._fastapi_param(a.annotation, defaults.get(a.arg)) if fastapi else None
-            if is_route and a.arg in typed:
+            if a.arg == grpc:
+                scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"user input enters via the gRPC request `{a.arg}`", "source",  # type: ignore[attr-defined]
+                                                          function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
+            elif is_route and a.arg in typed:
                 scope[a.arg] = _CONST
             elif known is not None:
                 scope[a.arg] = known
@@ -1781,6 +1785,20 @@ class _ModuleAnalyzer:
                 annotated = self._annotation_class(a.annotation)
                 scope[a.arg] = self._instance(annotated) if annotated else _UNKNOWN
         return scope, is_route
+
+    def _grpc_request_param(self, fn: ast.AST, positional: List[ast.arg]) -> Optional[str]:
+        """The request parameter of a gRPC servicer method: ``def Run(self, request, context)`` in a class
+        derived (directly or through project classes) from a generated ``...Servicer`` base."""
+        if not (self.frames and self.frames[-1] == "class" and self.class_stack) or len(positional) != 3 \
+                or positional[2].arg != kb.GRPC_CONTEXT_PARAM or _is_staticmethod(fn):
+            return None
+        for c in self.project.mro(self.class_stack[-1]):
+            hit = self.project.class_defs.get(c)
+            if hit is not None and any((_dotted(b) or "").rsplit(".", 1)[-1].endswith(kb.GRPC_SERVICER_SUFFIX)
+                                       and (_dotted(b) or "").rsplit(".", 1)[-1] != kb.GRPC_SERVICER_SUFFIX
+                                       for b in hit[1].bases):
+                return positional[1].arg
+        return None
 
     # -- FastAPI parameters (phase 3 D6c) -------------------------------------
 
@@ -2697,6 +2715,9 @@ class _ModuleAnalyzer:
         if name in kb.SUBPROCESS_FUNCS:
             self._check_subprocess(call, name, scope)
             return
+        if name in kb.EXEC_ARGV_FUNCS:
+            self._check_argv(call, name, self._argv_flow(call, scope))
+            return
 
         if name in kb.CODE_FUNCS:
             f = self.flow(first, scope).for_kind("codeinj")
@@ -2834,6 +2855,25 @@ class _ModuleAnalyzer:
                 self._report("RW-PY-CMDI", call, f, f"{name}()",
                              f"`{name}(..., shell=True)` runs {self._describe(f)} through the shell.")
             return
+        self._check_argv(call, name, flow)
+
+    def _argv_flow(self, call: ast.Call, scope: Scope) -> Flow:
+        """The argument list of ``create_subprocess_exec(program, *args)``: its positional arguments, with
+        ``*cmd`` expanded when the list is known element by element."""
+        elems: List[Flow] = []
+        for a in call.args:
+            if isinstance(a, ast.Starred):
+                inner = self.flow(a.value, scope)
+                if inner.elems is None:
+                    return _collapse(_CONST, inner, *(self.flow(b, scope) for b in call.args if b is not a))
+                elems.extend(inner.elems)
+            else:
+                elems.append(self.flow(a, scope))
+        return _container(elems=tuple(elems))
+
+    def _check_argv(self, call: ast.Call, name: str, flow: Flow) -> None:
+        """An argument list run without a shell: a finding when it starts a shell with ``-c`` and a command
+        from user input, or when user input picks the program."""
         # ``["sh", "-c", command]``: the command string is interpreted by a shell.
         if flow.elems is not None and len(flow.elems) >= 3 and "shell-flag" in flow.elems[1].tags \
                 and "shell-binary" in flow.elems[0].tags:

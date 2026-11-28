@@ -98,6 +98,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     girdi; `request.app` ve `request.state` sunucunun. `Depends(...)` parametresi bağımlılığın döndürdüğü değer
     (oturum, giriş yapmış kullanıcı), tip takma adının arkasında olsa da. `str`, gövde modeli ve yüklenen dosya
     girdi olarak kalıyor. Flask ve Django tip ipucunu uygulamadığı için orada değişiklik yok.
+  - *gRPC ve asyncio (Faz 3 D6):* üretilmiş bir `...Servicer` tabanından türeyen sınıfın `(self, request, context)`
+    metodunda `request` ağdan gelen girdi. `asyncio.create_subprocess_shell` `os.system` gibi;
+    `asyncio.create_subprocess_exec` yalnızca kabuğu `-c` ile başlatıyor ya da programı girdi seçiyorsa bulgu.
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).

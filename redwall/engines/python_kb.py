@@ -65,6 +65,11 @@ ENUM_BASES = frozenset({"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"})
 SOURCE_CALLS = {"input", "raw_input"}
 SOURCE_ATTRS = {"sys.argv", "sys.stdin"}
 ROUTE_DECORATORS = {"route", "get", "post", "put", "patch", "delete", "api_route", "websocket"}
+# gRPC: a method of a class derived from a generated ``*Servicer`` base, with the generated signature
+# ``(self, request, context)``, is called by the gRPC server with a message from the network. The second
+# parameter (``request`` or ``request_iterator`` for streaming calls) is request data.
+GRPC_SERVICER_SUFFIX = "Servicer"
+GRPC_CONTEXT_PARAM = "context"
 
 # --------------------------------------------------------------------------
 # Sanitizers (name -> sink kinds they clear)
@@ -149,6 +154,8 @@ NON_PROPAGATING = {
     "type", "hashlib.md5", "hashlib.sha1", "hashlib.sha256", "hashlib.new",
     "subprocess.run", "subprocess.call", "subprocess.check_call", "subprocess.Popen",
     "os.system", "eval", "exec", "compile",
+    "asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell",
+    "asyncio.create_subprocess_exec", "asyncio.subprocess.create_subprocess_exec",
 }
 # Pure data transformations: constant in, constant out.
 PURE_PREFIXES = ("base64.", "binascii.", "codecs.encode", "codecs.decode", "urllib.parse.", "zlib.",
@@ -166,7 +173,11 @@ CMD_FUNCS = {
     "os.system", "os.popen", "os.popen2", "os.popen3", "os.popen4",
     "os.spawnl", "os.spawnlp", "os.spawnv", "os.spawnvp", "os.execl", "os.execlp",
     "subprocess.getoutput", "subprocess.getstatusoutput", "commands.getoutput",
+    # asyncio runs the string through the shell, like os.system (phase 3 D6).
+    "asyncio.create_subprocess_shell", "asyncio.subprocess.create_subprocess_shell",
 }
+# ``asyncio.create_subprocess_exec(program, *args)``: an argument list given as separate arguments, no shell.
+EXEC_ARGV_FUNCS = {"asyncio.create_subprocess_exec", "asyncio.subprocess.create_subprocess_exec"}
 SUBPROCESS_FUNCS = {
     "subprocess.run", "subprocess.call", "subprocess.check_call",
     "subprocess.check_output", "subprocess.Popen",
