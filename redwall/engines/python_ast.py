@@ -589,6 +589,12 @@ _PERMISSIVE_REGEX = re.compile(r"\.\*|\.\+|\\S|\[\^")
 # --------------------------------------------------------------------------
 
 
+def _stronger_sink(new: str, old: str) -> bool:
+    """Two sinks of one rule reported at the same place: does ``new`` have the real effect and ``old`` not?
+    (``open()`` over ``os.path.exists()``; triage ranks existence and metadata checks lower.)"""
+    return kb.is_metadata_sink(old) and not kb.is_metadata_sink(new)
+
+
 @dataclass(frozen=True)
 class ParamSink:
     """A parameter of a project function reaches a sink inside it (phase 3 D5).
@@ -605,7 +611,11 @@ class ParamSink:
     message: str
     steps: Tuple[TraceStep, ...]
     site: Optional[Tuple[str, int, int, Optional[int], str, Optional[str]]]
-    exact: bool = True
+    exact: bool = True  # every call on the way to the sink has a single known target
+    by_name: bool = False  # some call on the way was matched to a project method by its name only
+    # The call that makes the flow uncertain: ("path:line", resolution, callee) of the call matched by name when
+    # there is one, otherwise of a call with several candidates. None when every call is exact.
+    hop: Optional[Tuple[str, str, str]] = None
 
 
 @dataclass
@@ -650,13 +660,19 @@ class CallTarget:
     """What a call site resolves to (phase 3 D4).
 
     ``exact``: the callee is known (a function, a method of a known class, a static call). Not exact: a
-    method found by its bare name, or several candidate overrides; findings that depend on it say so.
+    method found by its bare name, or several candidates; findings that depend on it say so.
+
+    ``by_name``: the receiver's type is unknown and the candidates are the project methods with that name.
+    The call may not reach any of them (the object can be a library type), so a flow through it is uncertain.
+    Several candidates found from the receiver's type (the classes a factory returns, the overrides of
+    ``self.m()``) are not ``by_name``: each is a real runtime target, only which one runs is open.
     """
 
     defs: Tuple[Tuple["_Module", ast.AST], ...]
     exact: bool
     label: str  # how it was resolved, for traces and debugging
     bound: bool = True  # the call passes the instance implicitly (obj.m(x)); False for Class.m(obj, x)
+    by_name: bool = False
 
 
 _CLS = "cls:"  # Flow tag prefix: the value is an instance of this project class
@@ -1792,7 +1808,7 @@ class _ModuleAnalyzer:
             return None
         defs = project.methods.get(method, [])
         if defs and len(defs) <= 4:
-            return CallTarget(tuple(defs), False, f"any method named {method}")
+            return CallTarget(tuple(defs), False, f"any method named {method}", by_name=True)
         return None
 
     def _walk_body(self, body: Sequence[ast.stmt], scope: Scope) -> bool:
@@ -2341,7 +2357,15 @@ class _ModuleAnalyzer:
     def _collect(self, ps: ParamSink) -> None:
         assert self.collector is not None
         key = (ps.param, ps.rule_id, ps.site)
-        if key not in self.collector and len(self.collector) < _MAX_PARAM_SINKS:
+        old = self.collector.get(key)
+        if old is None:
+            if len(self.collector) < _MAX_PARAM_SINKS:
+                self.collector[key] = ps
+        elif ((_stronger_sink(ps.sink, old.sink) and (not ps.by_name or old.by_name))
+              or (old.by_name and not ps.by_name and not _stronger_sink(old.sink, ps.sink))):
+            # The parameter reaches several sinks of this rule that are all reported at the call site
+            # (`if os.path.exists(p): os.remove(p)`): keep the one with the real effect, triage ranks by it.
+            # A flow through calls with known targets also replaces the same flow through a call matched by name.
             self.collector[key] = ps
 
     def _report_at(self, rule_id: str, site: Tuple[str, int, int, Optional[int], str, Optional[str]],
@@ -2351,7 +2375,9 @@ class _ModuleAnalyzer:
         path, line, col, end_line, snippet, function = site
         key = (rule_id, path, line, col)
         old = self.findings.get(key)
-        if old is not None and old.confidence.rank >= confidence.rank:
+        if old is not None and old.confidence.rank >= confidence.rank and not (
+                old.confidence.rank == confidence.rank
+                and _stronger_sink(str(context.get("sink") or ""), str(old.context.get("sink") or ""))):
             return
         self.findings[key] = Finding(
             rule_id=rule.id, title=rule.title, message=message, severity=rule.severity, confidence=confidence,
@@ -2412,6 +2438,11 @@ class _ModuleAnalyzer:
                     continue
                 call_step = self._step(call.lineno, f"passed to `{label}()` as `{ps.param}`", "call")
                 exact = ps.exact and target.exact
+                # Only a call matched by name lowers the confidence: several candidates known from the receiver's
+                # type (a factory's classes, overrides of self.m()) are real runtime targets.
+                by_name = ps.by_name or target.by_name
+                me = (f"{self.source.rel_path}:{call.lineno}", target.label, label)
+                hop = me if target.by_name or (not target.exact and not ps.by_name) else ps.hop
                 here = (self.source.rel_path, call.lineno, call.col_offset + 1, getattr(call, "end_lineno", None),
                         self.source.line(call.lineno).strip(), ".".join(self.func_stack) or None)
                 inside = f"User input passed to `{label}()` reaches `{ps.sink}` inside it."
@@ -2421,14 +2452,17 @@ class _ModuleAnalyzer:
                     for p in sorted(f.marks):
                         direct = self.markers.get(p) is f
                         if ps.site is None and direct:
-                            self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, ps.message, (), None, exact))
+                            self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, ps.message, (), None, exact,
+                                                    by_name, hop))
                         elif ps.site is None:
                             sink_step = self._step(call.lineno, f"reaches sink `{ps.sink}` inside `{label}()`", "sink")
                             self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, inside,
-                                                    _short_trace(f.steps + (call_step, sink_step)), here, exact))
+                                                    _short_trace(f.steps + (call_step, sink_step)), here, exact,
+                                                    by_name, hop))
                         else:
                             self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, ps.message,
-                                                    _short_trace(f.steps + (call_step,) + ps.steps), ps.site, exact))
+                                                    _short_trace(f.steps + (call_step,) + ps.steps), ps.site, exact,
+                                                    by_name, hop))
                     continue
                 if ps.site is None:
                     site, message = here, inside
@@ -2437,10 +2471,11 @@ class _ModuleAnalyzer:
                 else:
                     site, message = ps.site, ps.message
                     trace = f.steps + (call_step,) + ps.steps
-                self._report_at(ps.rule_id, site, trace, message, Confidence.HIGH if exact else Confidence.MEDIUM, {
+                self._report_at(ps.rule_id, site, trace, message, Confidence.MEDIUM if by_name else Confidence.HIGH, {
                     "sink": ps.sink, "flow": "tainted", "in_route": self._in_route(),
                     "via": {"callee": label, "param": ps.param, "call": f"{self.source.rel_path}:{call.lineno}",
-                            "resolution": target.label, "exact": exact}})
+                            "resolution": target.label, "exact": exact, "by_name": by_name,
+                            "hop": dict(zip(("call", "resolution", "callee"), hop)) if hop else None}})
         return own
 
     @staticmethod

@@ -12,7 +12,7 @@ import re
 from typing import Dict, List
 
 from ..models import Confidence, Finding, ScoreFactor
-from .scoring import DATAFLOW_KINDS, LOCAL, REMOTE, REPO, ROUTE, Score
+from .scoring import DATAFLOW_KINDS, LOCAL, REMOTE, REPO, ROUTE, Score, is_dispatch_call, is_name_matched_call
 
 LANGS = ("en", "tr")
 
@@ -20,6 +20,8 @@ _IMPACT = {
     "en": {
         "rce": "impact: an attacker could run code or commands on the server",
         "data": "impact: an attacker could read or change data the application can reach",
+        "existence": "impact: an attacker could learn whether a file exists or read its metadata (size, type); "
+                     "the file is not opened, changed or deleted",
         "internal": "impact: an attacker could make the server call internal services",
         "credential": "impact: a leaked credential gives direct access to another system",
         "browser": "impact: an attacker could run script in a victim's browser",
@@ -35,6 +37,8 @@ _IMPACT = {
     "tr": {
         "rce": "etki: saldırgan sunucuda kod veya komut çalıştırabilir",
         "data": "etki: saldırgan uygulamanın erişebildiği veriyi okuyup değiştirebilir",
+        "existence": "etki: saldırgan bir dosyanın var olup olmadığını veya üst verisini (boyut, tür) öğrenebilir; "
+                     "dosya açılmıyor, değiştirilmiyor ya da silinmiyor",
         "internal": "etki: saldırgan sunucuya iç servisleri çağırtabilir",
         "credential": "etki: sızan kimlik bilgisi başka bir sisteme doğrudan erişim verir",
         "browser": "etki: saldırgan kurbanın tarayıcısında betik çalıştırabilir",
@@ -52,6 +56,10 @@ _IMPACT = {
 _EVIDENCE = {
     "en": {
         ("flow", "traced"): "evidence: user input traced to the sink",
+        ("flow", "name_match"): "evidence: user input traced to the sink through a call matched to a project method "
+                                "by name only (the object's type is unknown): medium confidence",
+        ("flow", "traced_medium"): "evidence: user input traced to the sink with medium confidence",
+        ("flow", "traced_low"): "evidence: user input traced to the sink with low confidence",
         ("flow", "built"): "evidence: sink receives a string built from non-constant parts",
         ("flow", "unknown"): "evidence: sink receives a value of unknown origin",
         ("plain", "high"): "evidence: exact pattern match",
@@ -60,6 +68,10 @@ _EVIDENCE = {
     },
     "tr": {
         ("flow", "traced"): "kanıt: kullanıcı girdisi sink'e kadar izlendi",
+        ("flow", "name_match"): "kanıt: kullanıcı girdisi sink'e, yalnızca metot adıyla eşlenen bir çağrı üzerinden "
+                                "izlendi (nesnenin tipi bilinmiyor): orta güven",
+        ("flow", "traced_medium"): "kanıt: kullanıcı girdisi sink'e kadar orta güvenle izlendi",
+        ("flow", "traced_low"): "kanıt: kullanıcı girdisi sink'e kadar düşük güvenle izlendi",
         ("flow", "built"): "kanıt: sink'e sabit olmayan parçalardan kurulmuş bir metin gidiyor",
         ("flow", "unknown"): "kanıt: sink'e kaynağı bilinmeyen bir değer gidiyor",
         ("plain", "high"): "kanıt: kesin kalıp eşleşmesi",
@@ -172,6 +184,15 @@ _S = {
         "unknown": "`{sink}` at line {line} receives a value whose origin RedWall cannot see (a parameter, "
                    "attribute or call result); it stays open because it cannot be proven constant.",
         "checked_none": "RedWall looks for {mitigations}; none of them is on this path.",
+        "dispatch": "The call at {call} can reach several definitions depending on the object's class at run time "
+                    "({resolution}); the flow is reported in `{callee}()`, which runs when the object is of that "
+                    "class.",
+        "name_match": "The call at {call} was matched to `{callee}()` by method name only ({resolution}); the type "
+                      "of the object is unknown, so the call may not reach this method at all. The finding therefore "
+                      "has medium confidence and is ranked below a flow whose target is known.",
+        "metadata": "`{sink}` only checks whether the path exists or reads its metadata; it does not open, list, "
+                    "change or delete the file, so the finding is ranked as file-existence information, below the "
+                    "other path sinks.",
         "checked_unknown": "RedWall recognises {mitigations}; none was found where this value is used, but checks "
                            "made where the value is created are not visible here.",
         "partial": "Line {line}: {what} protects only against {kinds}; this sink needs protection against {need}.",
@@ -197,6 +218,15 @@ _S = {
         "unknown": "{line}. satırdaki `{sink}` kaynağını RedWall'un göremediği bir değer alıyor (parametre, nitelik "
                    "veya çağrı sonucu); sabit olduğu kanıtlanamadığı için açık kalıyor.",
         "checked_none": "RedWall şunları arar: {mitigations}. Bu yolda hiçbiri yok.",
+        "dispatch": "{call} konumundaki çağrı, nesnenin çalışma anındaki sınıfına göre birden fazla tanıma "
+                    "gidebilir ({resolution}); akış, nesne o sınıftan olduğunda çalışan `{callee}()` içinde "
+                    "raporlanıyor.",
+        "name_match": "{call} konumundaki çağrı `{callee}()` metoduna yalnızca metot adıyla eşlendi ({resolution}); "
+                      "nesnenin tipi bilinmiyor, yani çağrı bu metoda hiç gitmiyor olabilir. Bu yüzden bulgu orta "
+                      "güvenli ve hedefi bilinen bir akışın altında sıralanıyor.",
+        "metadata": "`{sink}` yalnızca yolun var olup olmadığına bakıyor ya da üst verisini okuyor; dosyayı açmıyor, "
+                    "listelemiyor, değiştirmiyor ya da silmiyor. Bu yüzden bulgu \"dosya varlığı bilgisi\" olarak "
+                    "diğer yol sink'lerinin altında sıralanıyor.",
         "checked_unknown": "RedWall şunları tanır: {mitigations}. Değerin kullanıldığı yerde hiçbiri bulunmadı, ama "
                            "değerin üretildiği yerde yapılan kontroller buradan görünmüyor.",
         "partial": "{line}. satır: {what} yalnızca {kinds} için koruma sağlıyor; bu sink {need} için koruma "
@@ -221,6 +251,9 @@ _ESCAPED = re.compile(r"escaped by `(?P<what>[^`]+)` \(safe for (?P<kinds>[^)]+)
 _SOURCE = re.compile(r"(`[^`]+`)")
 
 
+_FLOW_CODES = ("traced", "name_match", "traced_medium", "traced_low", "built", "unknown")
+
+
 def _lang(lang: str) -> str:
     return lang if lang in LANGS else "en"
 
@@ -232,7 +265,7 @@ def factor_texts(s: Score, f: Finding, lang: str) -> List[ScoreFactor]:
         if fac.key == "impact":
             text = _IMPACT[lang].get(fac.reason, _IMPACT[lang]["other"])
         elif fac.key == "evidence":
-            text = _EVIDENCE[lang][("flow" if fac.reason in ("traced", "built", "unknown") else "plain", fac.reason)]
+            text = _EVIDENCE[lang][("flow" if fac.reason in _FLOW_CODES else "plain", fac.reason)]
         elif fac.key == "exposure":
             text = _EXPOSURE[lang][fac.reason]
         elif fac.key == "context":
@@ -250,7 +283,9 @@ def why_open(f: Finding, s: Score, lang: str) -> List[str]:
     lines: List[str] = []
 
     flow = f.context.get("flow")
-    if s.kind in DATAFLOW_KINDS and f.trace and f.confidence is Confidence.HIGH:
+    # A medium-confidence trace (through a call matched by name) is explained like a sure one, plus why it is not.
+    traced_medium = f.confidence is Confidence.MEDIUM and flow == "tainted"
+    if s.kind in DATAFLOW_KINDS and f.trace and (f.confidence is Confidence.HIGH or traced_medium):
         first = f.trace[0]
         m = _SOURCE.search(first.note)
         source = m.group(1) if m else t["source_unknown"]
@@ -261,6 +296,12 @@ def why_open(f: Finding, s: Score, lang: str) -> List[str]:
             src = f"line {first.line}" if lang == "en" else f"{first.line}. satırda"
         lines.append(t["traced"].format(src=src, source=source, sink=sink, line=f.line,
                                         hops=hops, s="" if hops == 1 else "s"))
+        for key, applies in (("name_match", is_name_matched_call(f)), ("dispatch", is_dispatch_call(f))):
+            if applies:
+                # The uncertain call can be deeper in the chain than the call where the finding is reported.
+                via = f.context["via"].get("hop") or f.context["via"]
+                lines.append(t[key].format(call=via.get("call", "?"), resolution=via.get("resolution", "?"),
+                                           callee=via.get("callee", "?")))
         if s.kind in _MITIGATIONS[lang]:
             lines.append(t["checked_none"].format(mitigations=_MITIGATIONS[lang][s.kind]))
     elif s.kind in DATAFLOW_KINDS and flow in ("built", "unknown") and s.kind not in ("deser", "xxe"):
@@ -269,6 +310,9 @@ def why_open(f: Finding, s: Score, lang: str) -> List[str]:
             lines.append(t["checked_unknown"].format(mitigations=_MITIGATIONS[lang][s.kind]))
     else:
         lines.append(_NON_FLOW[lang].get(s.kind, _NON_FLOW[lang]["other"]) + f" ({f.message})")
+
+    if s.impact_class == "existence":
+        lines.append(t["metadata"].format(sink=sink))
 
     for step in f.trace:
         m = _ESCAPED.search(step.note)
