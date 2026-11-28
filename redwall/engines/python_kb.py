@@ -168,6 +168,20 @@ NON_PROPAGATING_PREFIXES = ("requests.", "httpx.", "urllib.request.", "hashlib."
 # --------------------------------------------------------------------------
 
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "extra"}
+
+# ORM reads (phase 3 D6d). ``Model.objects.filter(name=x).first()`` or ``Model.query.filter_by(id=x).first()``
+# uses the request value to choose which row to read; the row's fields come from the database, not from the
+# request. The result is "unknown" (not request data). Stored data that a user wrote earlier is a separate,
+# second-order flow that this rule does not model.
+ORM_READ_METHODS = frozenset({
+    "filter", "filter_by", "exclude", "get", "get_or_404", "first", "first_or_404", "one", "one_or_none",
+    "one_or_404", "all", "last", "values", "values_list", "only", "defer", "order_by", "distinct",
+    "select_related", "prefetch_related", "annotate", "limit", "offset", "where", "scalar", "scalars",
+    "count", "exists", "latest", "earliest", "in_bulk", "iterator", "using", "with_entities", "options",
+    "group_by", "having", "paginate", "join", "outerjoin", "execute_options", "exec",
+})
+# Library helpers that read one row by a key.
+ORM_READ_FUNCS = frozenset({"django.shortcuts.get_object_or_404", "django.shortcuts.get_list_or_404"})
 SQL_FUNCS = {"sqlalchemy.text", "sqlalchemy.sql.text", "text"}
 CMD_FUNCS = {
     "os.system", "os.popen", "os.popen2", "os.popen3", "os.popen4",

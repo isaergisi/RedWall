@@ -1419,6 +1419,10 @@ class _ModuleAnalyzer:
                 body = body.elts[0]
             return self.flow(body, scope) if body is not None else _CONST
 
+        # ORM reads: the request value picks the row, the row comes from the database (phase 3 D6d).
+        if name in kb.ORM_READ_FUNCS or (method in kb.ORM_READ_METHODS and self._orm_query(node.func.value, scope)):  # type: ignore[attr-defined]
+            return _UNKNOWN
+
         # Instances of project classes carry their class (method calls on them resolve).
         cls = self._class_named(name)
         if cls is not None:
@@ -1456,6 +1460,36 @@ class _ModuleAnalyzer:
                 return replace(j, safe_for=j.safe_for | summary.safe_for, elems=None, keys=None)
             return _UNKNOWN
         return _UNKNOWN
+
+    def _orm_query(self, recv: ast.expr, scope: Scope) -> bool:
+        """True when ``recv`` (the receiver of a query method) is an ORM query: a Django manager
+        (``Model.objects``), a Flask-SQLAlchemy ``Model.query`` on a project class, a SQLAlchemy
+        ``session.query(...)``, a database session (``session.get(Model, pk)``, ``session.scalars(stmt)``) or a
+        chain of query methods on one of these."""
+        node = recv
+        for _ in range(12):
+            if isinstance(node, ast.Attribute):
+                if node.attr == "objects":  # Model.objects (a Django manager)
+                    return True
+                if node.attr == "query" and self._class_named(self.resolve(node.value) or "") is not None:
+                    return True
+                if node.attr.endswith("session") and node is recv:
+                    return True  # db.session.get(Model, pk), session.scalars(stmt)
+                node = node.value
+            elif isinstance(node, ast.Call):
+                func = node.func
+                if not isinstance(func, ast.Attribute):
+                    return False
+                if func.attr == "query" and (_dotted(func.value) or "").rsplit(".", 1)[-1].endswith("session"):
+                    return True  # session.query(Model)...
+                if func.attr not in kb.ORM_READ_METHODS:
+                    return False
+                node = func.value
+            elif isinstance(node, ast.Name):
+                return node is recv and node.id.lower().endswith("session")  # session.get(Model, pk)
+            else:
+                return False
+        return False
 
     def _default_call_flow(self, node: ast.Call, name: str, method: str, args: List[Flow], arg_flows: List[Flow],
                            scope: Scope) -> Flow:

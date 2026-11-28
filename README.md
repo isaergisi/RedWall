@@ -101,6 +101,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
   - *gRPC ve asyncio (Faz 3 D6):* üretilmiş bir `...Servicer` tabanından türeyen sınıfın `(self, request, context)`
     metodunda `request` ağdan gelen girdi. `asyncio.create_subprocess_shell` `os.system` gibi;
     `asyncio.create_subprocess_exec` yalnızca kabuğu `-c` ile başlatıyor ya da programı girdi seçiyorsa bulgu.
+  - *ORM okumaları (Faz 3 D6d):* `Model.objects.get(pk=x)`, `Model.query.filter_by(...).first()`,
+    `session.get(Model, x)` ve `get_object_or_404` istekteki değeri yalnızca hangi satırın okunacağını seçmek için
+    kullanıyor; satırın alanları kullanıcı girdisi sayılmıyor, "bilinmeyen" oluyor. Yazma metotları ve projenin
+    kendi manager metotları önceki gibi izleniyor.
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).
