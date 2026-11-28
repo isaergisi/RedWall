@@ -613,6 +613,9 @@ class ParamSink:
     site: Optional[Tuple[str, int, int, Optional[int], str, Optional[str]]]
     exact: bool = True  # every call on the way to the sink has a single known target
     by_name: bool = False  # some call on the way was matched to a project method by its name only
+    # The call that makes the flow uncertain: ("path:line", resolution, callee) of the call matched by name when
+    # there is one, otherwise of a call with several candidates. None when every call is exact.
+    hop: Optional[Tuple[str, str, str]] = None
 
 
 @dataclass
@@ -2358,9 +2361,11 @@ class _ModuleAnalyzer:
         if old is None:
             if len(self.collector) < _MAX_PARAM_SINKS:
                 self.collector[key] = ps
-        elif _stronger_sink(ps.sink, old.sink) and (not ps.by_name or old.by_name):
+        elif ((_stronger_sink(ps.sink, old.sink) and (not ps.by_name or old.by_name))
+              or (old.by_name and not ps.by_name and not _stronger_sink(old.sink, ps.sink))):
             # The parameter reaches several sinks of this rule that are all reported at the call site
             # (`if os.path.exists(p): os.remove(p)`): keep the one with the real effect, triage ranks by it.
+            # A flow through calls with known targets also replaces the same flow through a call matched by name.
             self.collector[key] = ps
 
     def _report_at(self, rule_id: str, site: Tuple[str, int, int, Optional[int], str, Optional[str]],
@@ -2436,6 +2441,8 @@ class _ModuleAnalyzer:
                 # Only a call matched by name lowers the confidence: several candidates known from the receiver's
                 # type (a factory's classes, overrides of self.m()) are real runtime targets.
                 by_name = ps.by_name or target.by_name
+                me = (f"{self.source.rel_path}:{call.lineno}", target.label, label)
+                hop = me if target.by_name or (not target.exact and not ps.by_name) else ps.hop
                 here = (self.source.rel_path, call.lineno, call.col_offset + 1, getattr(call, "end_lineno", None),
                         self.source.line(call.lineno).strip(), ".".join(self.func_stack) or None)
                 inside = f"User input passed to `{label}()` reaches `{ps.sink}` inside it."
@@ -2446,16 +2453,16 @@ class _ModuleAnalyzer:
                         direct = self.markers.get(p) is f
                         if ps.site is None and direct:
                             self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, ps.message, (), None, exact,
-                                                    by_name))
+                                                    by_name, hop))
                         elif ps.site is None:
                             sink_step = self._step(call.lineno, f"reaches sink `{ps.sink}` inside `{label}()`", "sink")
                             self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, inside,
                                                     _short_trace(f.steps + (call_step, sink_step)), here, exact,
-                                                    by_name))
+                                                    by_name, hop))
                         else:
                             self._collect(ParamSink(p, ps.rule_id, ps.kind, ps.sink, ps.message,
                                                     _short_trace(f.steps + (call_step,) + ps.steps), ps.site, exact,
-                                                    by_name))
+                                                    by_name, hop))
                     continue
                 if ps.site is None:
                     site, message = here, inside
@@ -2467,7 +2474,8 @@ class _ModuleAnalyzer:
                 self._report_at(ps.rule_id, site, trace, message, Confidence.MEDIUM if by_name else Confidence.HIGH, {
                     "sink": ps.sink, "flow": "tainted", "in_route": self._in_route(),
                     "via": {"callee": label, "param": ps.param, "call": f"{self.source.rel_path}:{call.lineno}",
-                            "resolution": target.label, "exact": exact, "by_name": by_name}})
+                            "resolution": target.label, "exact": exact, "by_name": by_name,
+                            "hop": dict(zip(("call", "resolution", "callee"), hop)) if hop else None}})
         return own
 
     @staticmethod

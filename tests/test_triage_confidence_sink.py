@@ -271,6 +271,13 @@ TYPED_RELAY = {
     "relay.py": "from worker import Worker\n\ndef relay(value):\n    return Worker().handle(value)\n",
     "app.py": _view("from relay import relay", "return relay(value)"),
 }
+# The same parameter goes to the sink through a call matched by name and through a call with a known target.
+BOTH_RELAY = {
+    "worker.py": RELAY["worker.py"],
+    "relay.py": "from plugins import load\nfrom worker import Worker\n\ndef relay(value):\n    obj = load()\n"
+                "    obj.handle(value)\n    Worker().handle(value)\n",
+    "app.py": _view("from relay import relay", "return relay(value)"),
+}
 
 
 def test_name_match_inside_a_helper_carries_through_the_chain(tmp_path):
@@ -278,10 +285,25 @@ def test_name_match_inside_a_helper_carries_through_the_chain(tmp_path):
     f = _find(_triaged(tmp_path / "a", RELAY), "app.py", 10, "RW-PY-CMDI")
     assert f.confidence is Confidence.MEDIUM and f.context["via"]["by_name"] is True
     assert (f.triage.score, f.triage.tier) == (80, "P1")
+    # The explanation names the call that was matched by name (relay.py:5), not the exact call in the view.
+    assert f.context["via"]["call"] == "app.py:10" and f.context["via"]["hop"]["call"] == "relay.py:5"
+    text = " ".join(f.triage.why_open)
+    assert ("The call at relay.py:5 was matched to `Worker.handle()` by method name only (any method named handle)"
+            in text) and "The call at app.py:10" not in text
     # The same chain with a known type in the helper is a sure flow.
     g = _find(_triaged(tmp_path / "b", TYPED_RELAY), "app.py", 10, "RW-PY-CMDI")
     assert g.confidence is Confidence.HIGH and g.context["via"]["by_name"] is False
     assert (g.triage.score, g.triage.tier) == (95, "P1")
+    assert g.context["via"]["hop"] is None
+
+
+def test_a_flow_with_a_known_target_wins_over_the_same_flow_matched_by_name(tmp_path):
+    """relay() passes the parameter to obj.handle() (matched by name) and to Worker().handle() (known target).
+    The flow exists whichever object `obj` is, so the finding is high confidence. Before this change the call
+    that came first decided: medium confidence, 80."""
+    f = _find(_triaged(tmp_path, BOTH_RELAY), "app.py", 10, "RW-PY-CMDI")
+    assert f.confidence is Confidence.HIGH and f.context["via"]["by_name"] is False
+    assert (f.triage.score, f.triage.tier) == (95, "P1")
 
 
 def test_factors_and_why_open_name_both_reasons(tmp_path):

@@ -298,7 +298,8 @@ def why_open(f: Finding, s: Score, lang: str) -> List[str]:
                                         hops=hops, s="" if hops == 1 else "s"))
         for key, applies in (("name_match", is_name_matched_call(f)), ("dispatch", is_dispatch_call(f))):
             if applies:
-                via = f.context["via"]
+                # The uncertain call can be deeper in the chain than the call where the finding is reported.
+                via = f.context["via"].get("hop") or f.context["via"]
                 lines.append(t[key].format(call=via.get("call", "?"), resolution=via.get("resolution", "?"),
                                            callee=via.get("callee", "?")))
         if s.kind in _MITIGATIONS[lang]:
