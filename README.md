@@ -83,6 +83,8 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
   Flask ve Django dışında bottle (`request.forms`, `request.query`, `@route` parametreleri), aiohttp
   (`request.query`, `match_info`), Starlette/FastAPI yardımcılarına verilen `request: Request`, Pyramid ve
   CherryPy (`@cherrypy.expose` metotlarının parametreleri, `*args` yol parçaları) girdileri de tanınıyor (PR-16).
+  `http.server` istek sınıflarında `self.path`, `self.headers`, `self.rfile`; Tornado'da `self.get_argument()` ailesi,
+  `get_cookie()` ve `get(self, slug)` gibi metotlara geçen URL grupları da girdi (PR-20).
 - **Yanlış alarmı azaltan analizler (Faz 1):**
   - *Sabit katlama:* `if 7 * 42 - num > 200:` gibi her zaman doğru/yanlış olan koşullar hesaplanır, ölü dal yürünmez.
     `x if <sabit> else y` ve sabit değerli `match` de tek dala iner.
