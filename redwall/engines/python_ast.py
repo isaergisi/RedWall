@@ -3417,10 +3417,24 @@ class _ModuleAnalyzer:
             return
 
         if name in kb.PATH_FUNCS:
-            f = self.flow(first, scope).for_kind("path")
+            f = self.flow(first if first is not None else _kw(call, "path"), scope).for_kind("path")
             if f.level == TAINTED:
                 self._report("RW-PY-PATH", call, f, f"{name}()", f"File path passed to `{name}()` comes from user input.")
             return
+        if method == "save" and isinstance(call.func, ast.Attribute) and not self._is_module_ref(call.func, scope):
+            dst = _arg(call, 0, "dst") or _kw(call, "destination")
+            # Django's ``FieldFile.save(name, content)`` and ``Storage.save(name, content)`` take the content second
+            # and reject a name with ``..`` (Django 3.2.1+); an upload's ``save()`` takes a buffer size there.
+            second = _arg(call, 1, "content")
+            django = second is not None and not (isinstance(second, ast.Constant) and isinstance(second.value, int))
+            if dst is not None and not django and self.flow(call.func.value, scope).level == TAINTED:
+                # ``upload.save(path)``: a file uploaded with the request (werkzeug or Quart ``FileStorage``) is
+                # written to ``path`` (phase 3 D7, PR-19). Other ``save()`` methods are not assumed to write files.
+                f = self.flow(dst, scope).for_kind("path")
+                if f.level == TAINTED:
+                    self._report("RW-PY-PATH", call, f, ".save()",
+                                 "An uploaded file is saved to a path built from user input.")
+                    return
         if method in kb.PATH_METHODS and isinstance(call.func, ast.Attribute) \
                 and not self._is_module_ref(call.func, scope) and self._may_be_path(call.func.value):
             recv = self.flow(call.func.value, scope)
