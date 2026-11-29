@@ -252,11 +252,14 @@ PATH_FUNCS = {
     "os.listdir", "os.scandir", "os.stat", "os.mkdir", "os.makedirs", "os.rename", "os.replace",
     "os.path.exists", "os.path.lexists", "os.path.isfile", "os.path.isdir", "os.path.getsize",
     "shutil.rmtree", "shutil.copy", "shutil.copyfile", "shutil.copy2", "shutil.move",
-    "shutil.copytree", "flask.send_file", "send_file", "pathlib.Path", "pathlib.PurePath",
+    "shutil.copytree", "flask.send_file", "send_file",
     "fileinput.input", "tarfile.open", "zipfile.ZipFile",
 }
+# ``pathlib.Path(x)`` is not a sink: building a path object touches nothing. The file-system call made with it
+# (``open(p)``, ``p.read_text()``, ``p.unlink()``) is the sink (phase 3 D7, PR-18); the path object keeps the
+# taint of ``x`` until then.
 # A file handle or HTTP response does not carry the taint of the path it was opened with.
-NON_PROPAGATING |= PATH_FUNCS - {"pathlib.Path", "pathlib.PurePath"}
+NON_PROPAGATING |= PATH_FUNCS
 
 # Methods that touch the file system when called on a (tainted) path object.
 PATH_METHODS = {
