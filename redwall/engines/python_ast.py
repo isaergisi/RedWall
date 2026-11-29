@@ -780,7 +780,8 @@ _RULE_KIND = {
 }
 _BOTTOM = Summary("const")  # starting guess for a recursive function
 _SUMMARY_BUDGET = 400  # summaries computed under one outermost summary before giving up on the rest
-_MAX_PARAM_SINKS = 16
+_MAX_PARAM_SINKS = 16  # sinks a summary keeps in the order found ...
+_MAX_PARAM_SINKS_ALL = 48  # ... and past them, only a parameter's first sink of a rule (phase 3 D7, PR-10)
 _MAX_TRACE = 24
 _PARAM_WALK_NODES = 2500  # larger functions keep the v1 summary only
 
@@ -1181,7 +1182,7 @@ class _Project:
         analyzer.params = tuple(params)
         analyzer.markers = {p: _param_marker(p) for p in params}
         through = analyzer.returns_of(fn, dict(analyzer.markers))
-        sinks = tuple(list(analyzer.collector.values())[:_MAX_PARAM_SINKS])
+        sinks = tuple(analyzer.collector.values())
         validates = tuple(sorted((p, frozenset(k)) for p, k in analyzer.accepts.items() if k))
         return sinks, validates, through
 
@@ -2936,7 +2937,8 @@ class _ModuleAnalyzer:
         key = (ps.param, ps.rule_id, ps.site)
         old = self.collector.get(key)
         if old is None:
-            if len(self.collector) < _MAX_PARAM_SINKS:
+            if len(self.collector) < _MAX_PARAM_SINKS or (
+                    len(self.collector) < _MAX_PARAM_SINKS_ALL and self._adds_effect(ps)):
                 self.collector[key] = ps
         elif ((_stronger_sink(ps.sink, old.sink) and (not ps.by_name or old.by_name))
               or (old.by_name and not ps.by_name and not _stronger_sink(old.sink, ps.sink))):
@@ -2944,6 +2946,14 @@ class _ModuleAnalyzer:
             # (`if os.path.exists(p): os.remove(p)`): keep the one with the real effect, triage ranks by it.
             # A flow through calls with known targets also replaces the same flow through a call matched by name.
             self.collector[key] = ps
+
+    def _adds_effect(self, ps: ParamSink) -> bool:
+        """Past the first sinks of a summary: is ``ps`` the parameter's first sink of this rule, or its first
+        one with a real effect (not only an existence or metadata check)? Many file operations on one path
+        must not push out a command sink on another parameter, or ``open(p)`` after ``os.path.exists(p)``."""
+        assert self.collector is not None
+        same = [v for k, v in self.collector.items() if k[0] == ps.param and k[1] == ps.rule_id]
+        return not same or (not kb.is_metadata_sink(ps.sink) and all(kb.is_metadata_sink(v.sink) for v in same))
 
     def _report_at(self, rule_id: str, site: Tuple[str, int, int, Optional[int], str, Optional[str]],
                    trace: Sequence[TraceStep], message: str, confidence: Confidence, context: Dict[str, Any]) -> None:
