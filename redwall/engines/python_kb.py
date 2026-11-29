@@ -73,6 +73,22 @@ ROUTE_DECORATORS = {"route", "get", "post", "put", "patch", "delete", "api_route
 # fields and the URL's path segments.
 ROUTE_FUNCTIONS = frozenset({"bottle.route", "bottle.get", "bottle.post", "bottle.put", "bottle.patch",
                              "bottle.delete", "cherrypy.expose"})
+# Request handler classes (phase 3 D7, PR-20). In a method of a class derived from an ``http.server`` handler,
+# these attributes of ``self`` hold the client's request (``self.rfile`` is the request body).
+HTTP_SERVER_HANDLER_BASES = frozenset({
+    "http.server.BaseHTTPRequestHandler", "http.server.SimpleHTTPRequestHandler", "http.server.CGIHTTPRequestHandler",
+})
+HTTP_SERVER_HANDLER_ATTRS = frozenset({"path", "headers", "rfile", "requestline", "raw_requestline"})
+# Tornado: these methods of ``self`` return query and form fields and cookies (not ``get_secure_cookie``: the
+# server signs it), and the HTTP verb methods (``get(self, slug)``) receive the URL pattern's groups.
+TORNADO_HANDLER_BASES = frozenset({"tornado.web.RequestHandler"})
+TORNADO_ARGUMENT_METHODS = frozenset({
+    "get_argument", "get_arguments", "get_query_argument", "get_query_arguments", "get_body_argument",
+    "get_body_arguments", "get_cookie",
+})
+TORNADO_HANDLER_ATTRS = frozenset({"path_args", "path_kwargs"})
+TORNADO_VERBS = frozenset({"get", "post", "put", "patch", "delete", "head", "options"})
+
 # gRPC: a method of a class derived from a generated ``*Servicer`` base, with the generated signature
 # ``(self, request, context)``, is called by the gRPC server with a message from the network. The second
 # parameter (``request`` or ``request_iterator`` for streaming calls) is request data.

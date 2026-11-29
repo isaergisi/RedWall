@@ -869,6 +869,8 @@ class CallTarget:
 
 _CLS = "cls:"  # Flow tag prefix: the value is an instance of this project class
 _REQUEST_OBJECT = "request-object"  # Flow tag: a framework request object (its REQUEST_ATTRS fields are input)
+_HTTP_SERVER_HANDLER = "http-server-handler"  # Flow tag: ``self`` of an http.server request handler (PR-20)
+_TORNADO_HANDLER = "tornado-handler"  # Flow tag: ``self`` of a Tornado RequestHandler (PR-20)
 
 
 def _own_nodes(fn: ast.AST) -> List[ast.AST]:
@@ -935,6 +937,7 @@ class _Project:
         self._class_clients: Dict[str, Dict[str, Set[Optional[str]]]] = {}  # class -> attr -> what its own code assigns
         self._client_modules: Dict[str, bool] = {}  # module -> imports an HTTP client library
         self._instances: Dict[str, Optional[str]] = {}  # module-level name -> class of the object it holds (PR-17)
+        self._handler_tags: Dict[str, Optional[str]] = {}  # class -> request handler tag of its ``self`` (PR-20)
         self._cache: Dict[int, Optional[Summary]] = {}
         self._busy: Set[int] = set()
         self._stack: List[int] = []                       # summaries being computed, outermost first
@@ -1073,6 +1076,29 @@ class _Project:
                         out.append(found)
             self._bases[cls] = out
         return self._bases[cls]
+
+    def handler_tag(self, cls: str) -> Optional[str]:
+        """The flow tag of ``self`` in a request handler class: derived (directly or through project classes)
+        from an ``http.server`` handler or a Tornado ``RequestHandler`` (phase 3 D7, PR-20)."""
+        if cls not in self._handler_tags:
+            tag = None
+            for c in self.mro(cls):
+                hit = self.class_defs.get(c)
+                if hit is None:
+                    continue
+                module, node = hit
+                for b in node.bases:
+                    dotted = _dotted(b) or ""
+                    head, _, rest = dotted.partition(".")
+                    full = module.aliases.get(head, head) + (f".{rest}" if rest else "")
+                    if full in kb.HTTP_SERVER_HANDLER_BASES:
+                        tag = _HTTP_SERVER_HANDLER
+                    elif full in kb.TORNADO_HANDLER_BASES:
+                        tag = _TORNADO_HANDLER
+                if tag:
+                    break
+            self._handler_tags[cls] = tag
+        return self._handler_tags[cls]
 
     def mro(self, cls: str) -> List[str]:
         """Method resolution order (depth-first, left to right, duplicates dropped: close to C3 for
@@ -1472,6 +1498,26 @@ class _ModuleAnalyzer:
                 return f"request.{target.attr}"
         return None
 
+    @staticmethod
+    def _handler_field(node: ast.expr, scope: Scope) -> Optional[str]:
+        """``self.path`` and ``self.headers`` in an http.server handler, ``self.get_argument("q")`` in a Tornado
+        handler (phase 3 D7, PR-20)."""
+        call = isinstance(node, ast.Call)
+        target = node.func if call else node  # type: ignore[union-attr]
+        if not (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)):
+            return None
+        base = scope.get(target.value.id)
+        if base is None:
+            return None
+        if _HTTP_SERVER_HANDLER in base.tags and not call and target.attr in kb.HTTP_SERVER_HANDLER_ATTRS:
+            return f"self.{target.attr}"
+        if _TORNADO_HANDLER in base.tags:
+            if call and target.attr in kb.TORNADO_ARGUMENT_METHODS:
+                return f"self.{target.attr}()"
+            if not call and target.attr in kb.TORNADO_HANDLER_ATTRS:
+                return f"self.{target.attr}"
+        return None
+
     def flow(self, node: Optional[ast.expr], scope: Scope) -> Flow:
         if node is None:
             return _CONST
@@ -1484,7 +1530,7 @@ class _ModuleAnalyzer:
         return self._flow(node, scope)
 
     def _flow(self, node: ast.expr, scope: Scope) -> Flow:
-        note = self.source_note(node) or self._request_field(node, scope)
+        note = self.source_note(node) or self._request_field(node, scope) or self._handler_field(node, scope)
         if note:
             return Flow(TAINTED, (self._step(node.lineno, f"user input enters via `{note}`", "source"),))
         if isinstance(node, ast.Constant):
@@ -2067,7 +2113,7 @@ class _ModuleAnalyzer:
         owner = self.project.method_owner.get(id(fn))
         first = (fn.args.posonlyargs + fn.args.args)[:1]  # type: ignore[attr-defined]
         if owner and first and not _is_staticmethod(fn):
-            scope.setdefault(first[0].arg, self._instance(owner, receiver=True))
+            scope.setdefault(first[0].arg, self._self_flow(owner))
         scope.setdefault("self", _UNKNOWN)
         for a in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs:  # type: ignore[attr-defined]
             annotated = self._annotation_class(a.annotation) if a.arg in params else None
@@ -2263,8 +2309,12 @@ class _ModuleAnalyzer:
         if self.frames and self.frames[-1] == "class" and self.class_stack and positional \
                 and not _is_staticmethod(fn):
             # The first parameter of a method is an instance of the class (or the class itself).
-            scope[positional[0].arg] = self._instance(self.class_stack[-1], receiver=True)
+            scope[positional[0].arg] = self._self_flow(self.class_stack[-1])
         grpc = self._grpc_request_param(fn, positional)
+        # Tornado passes the groups of the URL pattern to the HTTP verb methods (PR-20).
+        tornado = bool(self.frames and self.frames[-1] == "class" and self.class_stack
+                       and getattr(fn, "name", "") in kb.TORNADO_VERBS
+                       and self.project.handler_tag(self.class_stack[-1]) == _TORNADO_HANDLER)
         fastapi = is_route and self.module.imports("fastapi")
         defaults: Dict[str, ast.expr] = dict(zip([a.arg for a in positional[len(positional) - len(args.defaults):]],
                                                  args.defaults))
@@ -2280,7 +2330,7 @@ class _ModuleAnalyzer:
                 scope[a.arg] = _CONST
             elif known is not None:
                 scope[a.arg] = known
-            elif is_route:
+            elif is_route or tornado:
                 scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"route parameter `{a.arg}` comes from the URL", "source",  # type: ignore[attr-defined]
                                                           function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
             elif self._request_annotation(a.annotation):
@@ -2291,7 +2341,7 @@ class _ModuleAnalyzer:
                 client = self._client_annotation(self.module, a.annotation)
                 scope[a.arg] = self._instance(annotated) if annotated else \
                     Flow(UNKNOWN, tags=frozenset({client})) if client else _UNKNOWN
-        if is_route:
+        if is_route or tornado:
             # A route's *args and **kwargs hold the rest of its URL parameters (CherryPy: the path segments and
             # the other query fields). When every URL variable the route declares is a number or a named
             # parameter, they hold nothing from the client (Flask: ``def delete(**kwargs)`` under
@@ -2427,6 +2477,11 @@ class _ModuleAnalyzer:
         return False
 
     # -- call resolution (phase 3 D4) ----------------------------------------
+
+    def _self_flow(self, cls: str) -> Flow:
+        """``self`` in a method of ``cls``; in a request handler class it also says which fields are the client's."""
+        tag = self.project.handler_tag(cls)
+        return self._instance(cls, receiver=True, base=Flow(UNKNOWN, tags=frozenset({tag})) if tag else _UNKNOWN)
 
     @staticmethod
     def _instance(cls: str, receiver: bool = False, base: Flow = _UNKNOWN) -> Flow:
