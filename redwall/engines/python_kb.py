@@ -254,6 +254,10 @@ PATH_FUNCS = {
     "shutil.rmtree", "shutil.copy", "shutil.copyfile", "shutil.copy2", "shutil.move",
     "shutil.copytree", "flask.send_file", "send_file",
     "fileinput.input", "tarfile.open", "zipfile.ZipFile",
+    # Responses that send the file at a path (phase 3 D7, PR-19). Django's FileResponse takes an open file instead.
+    "starlette.responses.FileResponse", "fastapi.responses.FileResponse", "aiohttp.web.FileResponse",
+    "quart.send_file", "sanic.response.file", "sanic.response.file_stream",
+    "cherrypy.lib.static.serve_file", "cherrypy.lib.static.serve_download",
 }
 # ``pathlib.Path(x)`` is not a sink: building a path object touches nothing. The file-system call made with it
 # (``open(p)``, ``p.read_text()``, ``p.unlink()``) is the sink (phase 3 D7, PR-18); the path object keeps the
