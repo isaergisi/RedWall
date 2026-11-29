@@ -3426,6 +3426,13 @@ class _ModuleAnalyzer:
             if f.level >= UNKNOWN:
                 self._report("RW-PY-CMDI", call, f, f"{name}()", f"Shell command passed to `{name}()` is {self._describe(f)}.")
             return
+        if name in kb.MCP_STDIO_PARAMS:
+            parts = [self.flow(_arg(call, 0, "command"), scope), self.flow(_arg(call, 1, "args"), scope)]
+            f = _join([p for p in parts if p.level == TAINTED] or [_CONST]).for_kind("cmdi")
+            if f.level == TAINTED:
+                self._report("RW-PY-CMDI", call, f, f"{name}()",
+                             f"`{name}()` starts an MCP server process whose command or arguments come from user input.")
+            return
         if name in kb.SUBPROCESS_FUNCS:
             self._check_subprocess(call, name, scope)
             return

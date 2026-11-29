@@ -259,6 +259,7 @@ DESER_FUNCS = {
     "pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pickle.loads",
     "dill.loads", "dill.load", "marshal.loads", "marshal.load", "shelve.open",
     "jsonpickle.decode", "pandas.read_pickle", "yaml.unsafe_load",
+    "cloudpickle.loads", "cloudpickle.load",  # pickle's loader under another name (phase 3 D7, PR-23)
 }
 YAML_SAFE_LOADERS = {"SafeLoader", "CSafeLoader", "BaseLoader"}
 SSTI_FUNCS = {"flask.render_template_string", "render_template_string", "jinja2.Template", "Template"}
@@ -308,7 +309,15 @@ def is_metadata_sink(sink: str) -> bool:
 
 
 SSRF_PREFIXES = ("requests.", "httpx.", "urllib.request.urlopen", "urllib3.request")
-SSRF_FUNCS = {"urlopen"}
+SSRF_FUNCS = {
+    "urlopen",
+    # MCP SDK clients that connect to the server at ``url`` (phase 3 D7, PR-23).
+    "mcp.client.sse.sse_client", "mcp.client.streamable_http.streamablehttp_client",
+    "mcp.client.streamable_http.streamable_http_client", "mcp.client.websocket.websocket_client",
+}
+# MCP SDK: the stdio transport starts ``command`` with ``args`` as a local process. Launchers such as ``npx`` and
+# ``uvx`` take the code to run from the arguments, so either one from user input runs the client's code (PR-23).
+MCP_STDIO_PARAMS = frozenset({"mcp.StdioServerParameters", "mcp.client.stdio.StdioServerParameters"})
 # ``requests.request(method, url)``: the URL is the second argument (phase 3 D7a).
 SSRF_METHOD_FIRST = frozenset({"requests.request", "requests.api.request", "httpx.request", "httpx.stream",
                                "urllib3.request"})
