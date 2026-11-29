@@ -92,6 +92,8 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     normalleştirilmiş yolda `startswith` kontrolü, kontrolün geçtiği yolda değeri temizler.
   - *Yardımcı fonksiyon özetleri:* taranan dosyalardaki fonksiyon/metotlar önce özetlenir (kullanıcı girdisi döndürür /
     argümanını geçirir / sabit döndürür). `wrapper.get_form_parameter()` kaynak, hep sabit döndüren yardımcı güvenli sayılır.
+    Özet, parametrelerin ulaştığı ilk 16 sink'i tutar; sonrakilerden (en çok 48'e kadar) bir parametrenin o kuraldaki ilk
+    sink'i ve ilk gerçek etkili sink'i (yalnızca varlık kontrolü olmayan) yine tutulur (Faz 3 D7, PR-10).
   - *FastAPI parametre tipleri (Faz 3 D6c):* FastAPI rota parametresini görünüm çalışmadan önce tipine çeviriyor.
     `int`, `UUID`, `datetime`, `Literal`, `Enum` (ve bunların `Optional`/liste/`Annotated` hâli) tipli parametre
     metin taşıyamadığı için kirli sayılmıyor. `Request` nesnesinin yalnızca sorgu, başlık, çerez ve gövde alanları
