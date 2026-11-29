@@ -94,6 +94,8 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     argümanını geçirir / sabit döndürür). `wrapper.get_form_parameter()` kaynak, hep sabit döndüren yardımcı güvenli sayılır.
     Özet, parametrelerin ulaştığı ilk 16 sink'i tutar; sonrakilerden (en çok 48'e kadar) bir parametrenin o kuraldaki ilk
     sink'i ve ilk gerçek etkili sink'i (yalnızca varlık kontrolü olmayan) yine tutulur (Faz 3 D7, PR-10).
+    Dönüş değerinin neye karşı temiz olduğu parametre başına tutulur (PR-12): `column.like(value)` döndüren yardımcı
+    yalnızca `value` için SQL'de temizdir, `"ls " + shlex.quote(path) + " " + flags` yalnızca `path` için kabukta.
   - *FastAPI parametre tipleri (Faz 3 D6c):* FastAPI rota parametresini görünüm çalışmadan önce tipine çeviriyor.
     `int`, `UUID`, `datetime`, `Literal`, `Enum` (ve bunların `Optional`/liste/`Annotated` hâli) tipli parametre
     metin taşıyamadığı için kirli sayılmıyor. `Request` nesnesinin yalnızca sorgu, başlık, çerez ve gövde alanları
@@ -123,7 +125,7 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     tipli parametrede tanınıyor. Sabit `base_url`'li istemciye verilen `"/items/" + q` SSRF sayılmıyor, tam URL
     sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor.
   - *SQLAlchemy bağlı parametreleri (Faz 3 D7):* `Tool.team_id.in_(x)`, `Tool.name.ilike(f"%{q}%")`, `between()`,
-    `is_()`, `func.lower(q)`, `literal(q)` ve `bindparam("n", q)` değeri SQL metnine yazmıyor, ayrı parametre olarak
+    `is_()`, `contains()`, `func.lower(q)`, `literal(q)` ve `bindparam("n", q)` değeri SQL metnine yazmıyor, ayrı parametre olarak
     gönderiyor; bu değer SQL için temiz, diğer sink'ler için girdi olarak kalıyor. `text()`, `literal_column()`,
     sorgu metni ve istekten kurulan SQL metni üzerinde çağrılan operatör (`literal_column(q).in_(x)`) bulgu.
 - **js2py ve koşullu çağrılar (Faz 3 D6):** `js2py.eval_js` ve `js2py.eval_js6` kod çalıştırma sink'i; js2py

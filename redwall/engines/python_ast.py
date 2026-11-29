@@ -769,6 +769,9 @@ class Summary:
     param_sinks: Tuple[ParamSink, ...] = ()
     validates: Tuple[Tuple[str, FrozenSet[str]], ...] = ()  # a true result means the parameter passed a check
     walked: bool = False  # the v2 walk ran: param_sinks is complete
+    # What the return value is safe for, per parameter that reaches it (PR-12): ``col.like(value)`` cleans ``value``
+    # for SQL but not ``col``. None: ``safe_for`` holds for every parameter.
+    param_safe: Optional[Tuple[Tuple[str, FrozenSet[str]], ...]] = None
 
 
 # Sink kind of each taint rule (what a sanitizer must be safe for).
@@ -780,10 +783,29 @@ _RULE_KIND = {
 }
 _BOTTOM = Summary("const")  # starting guess for a recursive function
 _SUMMARY_BUDGET = 400  # summaries computed under one outermost summary before giving up on the rest
+_PARAM_SAFE_MAX = 6  # parameters reaching a helper's return value walked one at a time (phase 3 D7, PR-12)
 _MAX_PARAM_SINKS = 16  # sinks a summary keeps in the order found ...
 _MAX_PARAM_SINKS_ALL = 48  # ... and past them, only a parameter's first sink of a rule (phase 3 D7, PR-10)
 _MAX_TRACE = 24
 _PARAM_WALK_NODES = 2500  # larger functions keep the v1 summary only
+
+
+_CLEANER_NAMES = frozenset({n.rsplit(".", 1)[-1] for n in kb.SANITIZERS} | kb.SQL_BOUND_METHODS
+                            | {n.rsplit(".", 1)[-1] for n in kb.SQL_BOUND_FUNCS})
+
+
+def _calls_cleaner(fn: ast.AST) -> bool:
+    """Does the function call something that can clear a value for a sink (``html.escape``, ``int``,
+    ``col.like``, ``func.lower``, a ``sanitize_...`` helper)?"""
+    for n in _own_nodes(fn):
+        if not isinstance(n, ast.Call):
+            continue
+        f = n.func
+        last = f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
+        if last in _CLEANER_NAMES or kb.name_sanitizer(last) or (
+                isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "func"):
+            return True
+    return False
 
 
 def _param_marker(name: str) -> Flow:
@@ -1166,8 +1188,26 @@ class _Project:
             if not sinks and not validates:
                 return None
             base = Summary("default")  # no usable return summary: the call keeps the default behaviour
+        param_safe = self._param_safe(module, fn, params, returns_from) if base.kind == "propagate" else None
         return replace(base, param_sinks=sinks, validates=validates, walked=True,
-                       returns_from=returns_from if base.kind == "propagate" else None)
+                       returns_from=returns_from if base.kind == "propagate" else None, param_safe=param_safe)
+
+    def _param_safe(self, module: "_Module", fn: Any, params: List[str],
+                    returns_from: FrozenSet[str]) -> Optional[Tuple[Tuple[str, FrozenSet[str]], ...]]:
+        """What the return value is safe for when only one parameter carries user input. The walk with every
+        parameter marked joins them, so ``return col.like("%" + value + "%")`` looks unsafe for SQL. Walked again,
+        one parameter at a time, for a helper that two to six parameters reach and that calls a sanitizer or a
+        SQL operator (the extra walks cost time; a helper without one has nothing to tell apart)."""
+        if not 2 <= len(returns_from) <= _PARAM_SAFE_MAX or not _calls_cleaner(fn):
+            return None
+        out = []
+        for p in sorted(returns_from):
+            flows = _ModuleAnalyzer(module, self, quiet=True).returns_of(
+                fn, {q: (_param_marker(q) if q == p else _UNKNOWN) for q in params})
+            tainted = [f for f in flows if f.level == TAINTED]
+            if tainted:
+                out.append((p, _join(tainted).safe_for))
+        return tuple(out)
 
     def _param_walk(self, module: "_Module", fn: Any, params: List[str]
                     ) -> Optional[Tuple[Tuple[ParamSink, ...], Tuple[Tuple[str, FrozenSet[str]], ...], List[Flow]]]:
@@ -1741,7 +1781,9 @@ class _ModuleAnalyzer:
                 and not any(k.arg is None for k in node.keywords):
             # Only the arguments whose parameters reach the return value make it tainted.
             passed = self._param_args(node, target.defs[0][1], target.bound)
-            arg_flows = [self.flow(e, scope) for p, e in passed.items() if p in summary.returns_from]
+            per = dict(summary.param_safe or ())
+            arg_flows = [self._clean_for(self.flow(e, scope), per.get(p)) for p, e in passed.items()
+                         if p in summary.returns_from]
         if summary is not None and summary.ret_types and summary.kind in ("clean", "propagate"):
             out = self._summary_flow(node, name, method, summary, arg_flows)
             for t in sorted(summary.ret_types)[:4]:
@@ -1750,6 +1792,10 @@ class _ModuleAnalyzer:
         if summary is not None:
             return self._summary_flow(node, name, method, summary, arg_flows)
         return self._default_call_flow(node, name, method, args, arg_flows, scope)
+
+    @staticmethod
+    def _clean_for(flow: Flow, kinds: Optional[FrozenSet[str]]) -> Flow:
+        return replace(flow, safe_for=flow.safe_for | kinds) if kinds and flow.level == TAINTED else flow
 
     def _summary_flow(self, node: ast.Call, name: str, method: str, summary: Summary, arg_flows: List[Flow]) -> Flow:
         if summary.kind == "source":
