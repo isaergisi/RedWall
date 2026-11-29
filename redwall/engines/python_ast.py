@@ -2642,7 +2642,19 @@ class _ModuleAnalyzer:
         for i, stmt in enumerate(body):
             if self._walk_stmt(stmt, scope, body[i + 1:]):
                 return True
+            self._raising_check(stmt, scope)
         return False
+
+    def _raising_check(self, stmt: ast.stmt, scope: Scope) -> None:
+        """``full.relative_to(base)`` raises ValueError when ``full`` is outside ``base``: once the statement ran,
+        the resolved path is inside it, as after ``if not full.is_relative_to(base): ...`` (phase 3 D7, PR-21).
+        Holds for the rest of the block, also inside ``try: ... except ValueError: continue``."""
+        value = stmt.value if isinstance(stmt, (ast.Expr, ast.Assign, ast.AnnAssign)) else None
+        if isinstance(value, ast.Await):
+            value = value.value
+        if isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) and value.func.attr == "relative_to" \
+                and value.args and self._normalised(value.func.value):
+            self._validate(scope, {n: {"path"} for n in self._guarded_names(value, scope)}, stmt.lineno)
 
     def _replace_scope(self, scope: Scope, new: Scope) -> None:
         scope.clear()
