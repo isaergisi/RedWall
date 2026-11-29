@@ -114,6 +114,12 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     `connection.escape_string` değeri yalnızca sorguda tırnak arasındaysa (`f"... where a = '{e}'"`, `%`,
     `format`, `+`) SQL için temizliyor; `f"use {e}"`, `f"DROP USER {e}"` ve ters tırnak içi bulgu olarak kalıyor.
     Sanitizer'lar kullanıcı girdisi olduğu bilinmeyen değerleri de temizliyor: `"ls " + shlex.quote(name)` bulgu değil.
+  - *HTTP istemci nesneleri (Faz 3 D7a):* `requests.Session()`, `httpx.Client()`/`AsyncClient()`,
+    `aiohttp.ClientSession()`, urllib3 `PoolManager`, `urllib.request.build_opener()` ve Tornado istemcilerinin
+    istek metotlarına (`get`, `post`, `request`, `stream` ...) verilen URL SSRF sink'i. İstemci değişkende,
+    `with`/`async with` içinde, zincirde, `self._client` niteliğinde (sınıfta her atama istemci kuruyorsa) ve
+    tipli parametrede tanınıyor. Sabit `base_url`'li istemciye verilen `"/items/" + q` SSRF sayılmıyor, tam URL
+    sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor.
 - **js2py ve koşullu çağrılar (Faz 3 D6):** `js2py.eval_js` ve `js2py.eval_js6` kod çalıştırma sink'i; js2py
   betiğin Python modüllerini içe aktarmasına izin veriyor. `(a if koşul else b)(x)` gibi adı olmayan bir çağrıda
   koşulun izin verdiği her dal çağrılan fonksiyon olarak kontrol ediliyor.
