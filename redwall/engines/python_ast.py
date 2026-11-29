@@ -703,6 +703,10 @@ def _deny_kinds(text: Any) -> Set[str]:
 
 
 _TYPED_ROUTE_PARAM = re.compile(r"<(?:int|float|uuid)(?:\([^)]*\))?:(\w+)>")
+_TYPED_BOTTLE_PARAM = re.compile(r"<(\w+):(?:int|float)(?::[^>]*)?>")  # bottle: <id:int>, <x:float>
+_FLASK_VAR = re.compile(r"<(?:[^:<>]+:)?(\w+)>")
+_BOTTLE_VAR = re.compile(r"<(\w+)(?::[^>]*)?>")
+_BRACE_VAR = re.compile(r"\{(\w+)(?::[^}]*)?\}")
 # A check on one part of a parsed URL (phase 3 D7, PR-15). ``urlparse(u).scheme in {"http", "https"}`` says nothing
 # about the host, path or query: it validates nothing. An allow-listed host (``.hostname``/``.netloc``) keeps a
 # request or a redirect on known servers (SSRF, open redirect), but the rest of the URL is still the client's.
@@ -1442,6 +1446,11 @@ class _ModuleAnalyzer:
             return _const(node.value)
         if isinstance(node, ast.Name):
             return scope.get(node.id, _UNKNOWN)
+        if isinstance(node, ast.Starred):  # f(*parts): the elements of ``parts`` (phase 3 D7, PR-16)
+            inner = self.flow(node.value, scope)
+            if inner.elems is None:
+                return replace(inner, value=NOVALUE)
+            return replace(_join(list(inner.elems)), elems=None, keys=None, value=NOVALUE) if inner.elems else _CONST
         if isinstance(node, ast.JoinedStr):
             parts = [self.flow(v, scope) for v in node.values]
             if any(_SQL_ESCAPED in p.safe_for for p in parts):
@@ -2185,17 +2194,25 @@ class _ModuleAnalyzer:
     def _function_scope(self, fn: ast.AST, parent: Scope) -> Tuple[Scope, bool]:
         scope = Scope(parent)
         is_route = False
+        exposed = False  # CherryPy: the method's parameters are the query and form fields, not URL variables
         for dec in getattr(fn, "decorator_list", []):
             target = dec.func if isinstance(dec, ast.Call) else dec
             if isinstance(target, ast.Attribute) and target.attr in kb.ROUTE_DECORATORS:
                 is_route = True
+            elif self.resolve(target) in kb.ROUTE_FUNCTIONS:  # @route('/x') from bottle, @cherrypy.expose
+                is_route = True
+                exposed = exposed or self.resolve(target) == "cherrypy.expose"
         typed: Set[str] = set()
+        url_vars: Set[str] = set()
+        patterns = False
         for dec in getattr(fn, "decorator_list", []):
             if isinstance(dec, ast.Call):
                 for a in list(dec.args) + [k.value for k in dec.keywords]:
                     if isinstance(a, ast.Constant) and isinstance(a.value, str):
                         # Flask/Werkzeug converters: <int:id>, <float:x>, <uuid:u>
-                        typed |= set(_TYPED_ROUTE_PARAM.findall(a.value))
+                        typed |= set(_TYPED_ROUTE_PARAM.findall(a.value)) | set(_TYPED_BOTTLE_PARAM.findall(a.value))
+                        url_vars |= self._url_vars(a.value)
+                        patterns = True
         args = fn.args  # type: ignore[attr-defined]
         positional = args.posonlyargs + args.args
         if self.frames and self.frames[-1] == "class" and self.class_stack and positional \
@@ -2221,12 +2238,46 @@ class _ModuleAnalyzer:
             elif is_route:
                 scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"route parameter `{a.arg}` comes from the URL", "source",  # type: ignore[attr-defined]
                                                           function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
+            elif self._request_annotation(a.annotation):
+                # A Starlette/FastAPI request object passed to a helper: its fields are the client's (PR-16).
+                scope[a.arg] = Flow(UNKNOWN, tags=frozenset({_REQUEST_OBJECT}))
             else:
                 annotated = self._annotation_class(a.annotation)
                 client = self._client_annotation(self.module, a.annotation)
                 scope[a.arg] = self._instance(annotated) if annotated else \
                     Flow(UNKNOWN, tags=frozenset({client})) if client else _UNKNOWN
+        if is_route:
+            # A route's *args and **kwargs hold the rest of its URL parameters (CherryPy: the path segments and
+            # the other query fields). When every URL variable the route declares is a number or a named
+            # parameter, they hold nothing from the client (Flask: ``def delete(**kwargs)`` under
+            # ``/obj/<int:gid>/<int:sid>``).
+            named = {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
+            rest_clean = patterns and not exposed and not (url_vars - typed - named)
+            for a in (args.vararg, args.kwarg):
+                if a is None:
+                    continue
+                scope[a.arg] = _UNKNOWN if rest_clean else \
+                    Flow(TAINTED, (self._step(fn.lineno, f"route parameter `{a.arg}` comes from the URL", "source",  # type: ignore[attr-defined]
+                                              function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
         return scope, is_route
+
+    def _url_vars(self, pattern: str) -> Set[str]:
+        """The variables of a route pattern: Flask ``<conv:name>``, bottle ``<name:filter>``, ``{name}``."""
+        angle = _BOTTLE_VAR if self.module.imports("bottle") else _FLASK_VAR
+        return set(angle.findall(pattern)) | set(_BRACE_VAR.findall(pattern))
+
+    def _request_annotation(self, node: Optional[ast.expr]) -> bool:
+        """``request: Request`` (Starlette/FastAPI, also ``Optional[...]`` and a string annotation)."""
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            try:
+                node = ast.parse(node.value, mode="eval").body
+            except SyntaxError:
+                return False
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            return self._request_annotation(node.left) or self._request_annotation(node.right)
+        if isinstance(node, ast.Subscript) and self._resolve_in(self.module, node.value).rsplit(".", 1)[-1] == "Optional":
+            return self._request_annotation(node.slice)
+        return node is not None and self._resolve_in(self.module, node) in kb.FASTAPI_REQUEST_TYPES
 
     def _grpc_request_param(self, fn: ast.AST, positional: List[ast.arg]) -> Optional[str]:
         """The request parameter of a gRPC servicer method: ``def Run(self, request, context)`` in a class
