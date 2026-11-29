@@ -1,0 +1,819 @@
+{
+ "cases": [
+  {
+   "id": "s01_three_files",
+   "cwe": "89",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s02_relative_imports",
+   "cwe": "89",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s03_src_layout",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s04_init_reexport",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s05_factory",
+   "cwe": "22",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s06_inheritance",
+   "cwe": "89",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s07_self_method",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s08_sanitizer_other_file",
+   "cwe": "22",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s09_validator_helper",
+   "cwe": "89",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s10_cyclic_import",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s11_recursion",
+   "cwe": "22",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s13_fastapi_typed_param",
+   "cwe": "89",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s14_grpc_servicer",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s15_syntax_error_file",
+   "cwe": "78",
+   "expect": "finding",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": true,
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  }
+ ],
+ "uncertain": [
+  {
+   "id": "s12_getattr_dispatch",
+   "cwe": "78",
+   "expect": "uncertain",
+   "tools": {
+    "d7pr22": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": false,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    },
+    "d7pr23": {
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "vuln_engines": [
+      "ok"
+     ],
+     "certain_claim": false,
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "safe_engines": [
+      "ok"
+     ]
+    }
+   }
+  }
+ ],
+ "metrics": {
+  "d7pr22": {
+   "file": {
+    "tp": 14,
+    "fp": 2,
+    "tn": 12,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.933
+   },
+   "vuln": {
+    "tp": 14,
+    "fp": 2,
+    "tn": 12,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.933
+   },
+   "exact": {
+    "tp": 14,
+    "fp": 0,
+    "tn": 14,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "flow": {
+    "tp": 14,
+    "fp": 0,
+    "tn": 14,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "d7pr23": {
+   "file": {
+    "tp": 14,
+    "fp": 2,
+    "tn": 12,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.933
+   },
+   "vuln": {
+    "tp": 14,
+    "fp": 2,
+    "tn": 12,
+    "fn": 0,
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.933
+   },
+   "exact": {
+    "tp": 14,
+    "fp": 0,
+    "tn": 14,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "flow": {
+    "tp": 14,
+    "fp": 0,
+    "tn": 14,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  }
+ }
+}

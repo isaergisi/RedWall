@@ -137,7 +137,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     istek metotlarına (`get`, `post`, `request`, `stream` ...) verilen URL SSRF sink'i. İstemci değişkende,
     `with`/`async with` içinde, zincirde, `self._client` niteliğinde (sınıfta her atama istemci kuruyorsa) ve
     tipli parametrede tanınıyor. Sabit `base_url`'li istemciye verilen `"/items/" + q` SSRF sayılmıyor, tam URL
-    sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor.
+    sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor. MCP SDK istemcileri
+    (`sse_client(url)`, `streamablehttp_client(url)`) SSRF, `StdioServerParameters(command, args)` komut sink'i
+    (PR-23).
   - *SQLAlchemy bağlı parametreleri (Faz 3 D7):* `Tool.team_id.in_(x)`, `Tool.name.ilike(f"%{q}%")`, `between()`,
     `is_()`, `contains()`, `func.lower(q)`, `literal(q)` ve `bindparam("n", q)` değeri SQL metnine yazmıyor, ayrı parametre olarak
     gönderiyor; bu değer SQL için temiz, diğer sink'ler için girdi olarak kalıyor. `text()`, `literal_column()`,
@@ -179,7 +181,7 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
 
 | Motor | Kurallar |
 |---|---|
-| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec ve `js2py.eval_js`, güvensiz deserialization (pickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib` dosya metotları; `Path(x)` kurmak tek başına bulgu değil; yüklenen dosyanın `save(path)` ile kaydedilmesi, `FileResponse(path)`, `send_file`, CherryPy `serve_file`), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
+| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec ve `js2py.eval_js`, güvensiz deserialization (pickle, cloudpickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib` dosya metotları; `Path(x)` kurmak tek başına bulgu değil; yüklenen dosyanın `save(path)` ile kaydedilmesi, `FileResponse(path)`, `send_file`, CherryPy `serve_file`), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
 | opengrep (JS/TS) | eval / new Function, child_process komut enjeksiyonu, SQL injection, innerHTML / document.write / dangerouslySetInnerHTML XSS, `rejectUnauthorized: false`, MD5/SHA-1 |
 | secrets | Özel anahtar, AWS, GitHub, Slack, Stripe, Google API anahtarı, entropiye göre genel şifre/token |
 
