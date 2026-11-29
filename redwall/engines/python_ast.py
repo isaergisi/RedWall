@@ -726,6 +726,53 @@ def _module_level(body: Sequence[ast.stmt]) -> Iterable[ast.stmt]:
             yield from _module_level(handler.body)
 
 
+def _field_checked(test: ast.expr) -> FrozenSet[str]:
+    """Names that ``test`` only compares one field of against fixed values: ``payload.client_type == "sse"``,
+    ``data["kind"] in KINDS``, ``body.get("action") != "delete"``. Such a check picks a branch; it says nothing about
+    the object's other fields (``payload.url``), so the object is not validated by it (phase 3 D7, PR-24). A URL
+    part (``parsed.hostname in HOSTS``) is a property of the whole value and still validates it, and so do deny-list
+    checks (``".." in data["path"]``)."""
+    fields: Set[str] = set()
+    other: Set[str] = set()
+    for node in ast.walk(test):
+        if not (isinstance(node, ast.Compare) and len(node.ops) == 1):
+            continue
+        op, sides = node.ops[0], (node.left, node.comparators[0])
+        if isinstance(op, (ast.In, ast.NotIn)) and isinstance(node.left, ast.Constant):
+            continue  # deny-list: "'..' in x"
+        if not isinstance(op, (ast.Eq, ast.NotEq, ast.In, ast.NotIn)):
+            continue
+        if isinstance(op, (ast.In, ast.NotIn)):
+            sides = (node.left,)  # ``x.kind in KINDS``: the collection on the right is not what is checked
+        for side in sides:
+            while isinstance(side, ast.Call) and isinstance(side.func, ast.Attribute) \
+                    and side.func.attr in ("lower", "upper", "strip", "casefold") and not side.args:
+                side = side.func.value
+            base = None
+            if isinstance(side, ast.Attribute) and side.attr not in _URL_PART_KINDS:
+                base = side.value
+            elif isinstance(side, ast.Subscript):
+                base = side.value
+            elif isinstance(side, ast.Call) and isinstance(side.func, ast.Attribute) and side.func.attr == "get":
+                base = side.func.value
+            if isinstance(base, ast.Name):
+                fields.add(base.id)
+    # A name also used whole somewhere in the test (``x == "a" or x.kind == "b"``) is still checked.
+    for node in ast.walk(test):
+        if isinstance(node, ast.Compare):
+            for side in (node.left, *node.comparators):
+                inner = side
+                while isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute) and not inner.args:
+                    inner = inner.func.value
+                if isinstance(inner, ast.Name):
+                    other.add(inner.id)
+        elif isinstance(node, ast.Call):
+            for a in node.args:
+                if isinstance(a, ast.Name):
+                    other.add(a.id)
+    return frozenset(fields - other)
+
+
 def _url_part(node: ast.expr) -> str:
     """``urlparse(u).scheme`` or ``parsed.hostname``: the URL part an expression reads, else ''."""
     while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("lower", "strip"):
@@ -2975,7 +3022,7 @@ class _ModuleAnalyzer:
         if pol is None:
             return good, bad
         polarity, kinds = pol
-        names = self._guarded_names(test, scope)
+        names = self._guarded_names(test, scope, skip=_field_checked(test))
         if not names or not kinds:
             return good, bad
         target = good if polarity else bad
@@ -3104,10 +3151,10 @@ class _ModuleAnalyzer:
             return True  # ALLOWED_HOSTS style constant
         return False
 
-    def _guarded_names(self, test: ast.expr, scope: Scope) -> Set[str]:
+    def _guarded_names(self, test: ast.expr, scope: Scope, skip: FrozenSet[str] = frozenset()) -> Set[str]:
         names: Set[str] = set()
         for n in _names_in(test):
-            if n in scope:
+            if n in scope and n not in skip:
                 names.add(n)
         frontier = set(names)
         for _ in range(3):  # values the checked variable was computed from
