@@ -1391,6 +1391,11 @@ class _ModuleAnalyzer:
             name = self.resolve(node.func)
             if name in kb.SOURCE_CALLS:
                 return f"{name}()"
+            # ``request.get_json()``, ``request.get_data()`` (phase 3 D7, PR-13): a method of the request object
+            # that returns the client's data. ``request.args.get(...)`` is left to the method call on its source.
+            parts = (_dotted(node.func) or "").split(".")
+            if len(parts) >= 2 and parts[-2] == "request" and parts[-1] in kb.REQUEST_ATTRS:
+                return f"request.{parts[-1]}()"
         return None
 
     @staticmethod

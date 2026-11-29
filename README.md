@@ -76,9 +76,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
          └─ secrets     : sabit yazılmış şifre / anahtar (değerler raporda maskelenir)
 ```
 
-- **Kirli veri (taint) izleme:** `request.args`, `input()`, rota parametreleri gibi kullanıcı girdilerini
-  işaretler ve tehlikeli bir çağrıya (`cursor.execute`, `os.system`, `eval` ...) ulaşıp ulaşmadığını izler.
-  Ulaşırsa bulgu **yüksek güvenli** olur ve kaynaktan hedefe adım adım yol gösterilir.
+- **Kirli veri (taint) izleme:** `request.args`, `request.get_json()`, `input()`, rota parametreleri gibi kullanıcı
+  girdilerini işaretler ve tehlikeli bir çağrıya (`cursor.execute`, `os.system`, `eval` ...) ulaşıp ulaşmadığını izler.
+  Ulaşırsa bulgu **yüksek güvenli** olur ve kaynaktan hedefe adım adım yol gösterilir. İstek nesnesinin alanları
+  (`request.json`, `request.data`) ve aynı adlı metotları (`request.get_json()`, `request.get_data()`, Faz 3 D7) kaynak.
 - **Yanlış alarmı azaltan analizler (Faz 1):**
   - *Sabit katlama:* `if 7 * 42 - num > 200:` gibi her zaman doğru/yanlış olan koşullar hesaplanır, ölü dal yürünmez.
     `x if <sabit> else y` ve sabit değerli `match` de tek dala iner.
