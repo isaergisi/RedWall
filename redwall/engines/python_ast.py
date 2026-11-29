@@ -714,6 +714,18 @@ _URL_PART_KINDS: Dict[str, FrozenSet[str]] = {"scheme": frozenset(), "hostname":
                                               "netloc": frozenset({"ssrf", "redirect"})}
 
 
+def _module_level(body: Sequence[ast.stmt]) -> Iterable[ast.stmt]:
+    """The statements that run at module level: also those under ``if``/``try``/``with``/loops, not in a def."""
+    for node in body:
+        yield node
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for field in ("body", "orelse", "finalbody"):
+            yield from _module_level(getattr(node, field, None) or [])
+        for handler in getattr(node, "handlers", None) or []:
+            yield from _module_level(handler.body)
+
+
 def _url_part(node: ast.expr) -> str:
     """``urlparse(u).scheme`` or ``parsed.hostname``: the URL part an expression reads, else ''."""
     while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("lower", "strip"):
@@ -922,6 +934,7 @@ class _Project:
         self._clients: Dict[Tuple[str, str], Optional[str]] = {}  # (class, attr) -> HTTP client tag (phase 3 D7a)
         self._class_clients: Dict[str, Dict[str, Set[Optional[str]]]] = {}  # class -> attr -> what its own code assigns
         self._client_modules: Dict[str, bool] = {}  # module -> imports an HTTP client library
+        self._instances: Dict[str, Optional[str]] = {}  # module-level name -> class of the object it holds (PR-17)
         self._cache: Dict[int, Optional[Summary]] = {}
         self._busy: Set[int] = set()
         self._stack: List[int] = []                       # summaries being computed, outermost first
@@ -996,6 +1009,38 @@ class _Project:
         if attr in module.aliases and module.aliases[attr] != dotted:
             return self.type_alias(module.aliases[attr], _depth + 1)
         return None
+
+    def instance_class(self, dotted: str, _depth: int = 0) -> Optional[str]:
+        """The project class of the object a module-level name holds: ``calibre_db = db.CalibreDB()`` in ``cps``
+        makes ``cps.calibre_db`` a ``cps.db.CalibreDB`` (phase 3 D7, PR-17), also where it is imported again
+        (``from . import calibre_db``). Every module-level assignment to the name must construct that class."""
+        if dotted in self._instances:
+            return self._instances[dotted]
+        self._instances[dotted] = None  # cycles
+        head, _, attr = dotted.rpartition(".")
+        module = self.by_module.get(head)
+        found: Optional[str] = None
+        if module is not None and _depth <= 5:
+            classes = set()
+            for node in _module_level(module.tree.body):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target] \
+                    if isinstance(node, ast.AnnAssign) and node.value is not None else []
+                if not any(isinstance(t, ast.Name) and t.id == attr for t in targets):
+                    continue
+                value = node.value  # type: ignore[union-attr]
+                cls = None
+                if isinstance(value, ast.Call):
+                    callee = _dotted(value.func) or ""
+                    first, _, rest = callee.partition(".")
+                    full = module.aliases.get(first, f"{module.qualname}.{first}") + (f".{rest}" if rest else "")
+                    cls = self.find_class(full) if callee else None
+                classes.add(cls)
+            if len(classes) == 1:
+                found = classes.pop()
+            elif not classes and attr in module.aliases and module.aliases[attr] != dotted:
+                found = self.instance_class(module.aliases[attr], _depth + 1)
+        self._instances[dotted] = found
+        return found
 
     def find_class(self, dotted: str, _depth: int = 0) -> Optional[str]:
         """Canonical name of the project class ``dotted`` refers to (re-exports followed)."""
@@ -2498,6 +2543,15 @@ class _ModuleAnalyzer:
                 hit = project.class_method(cls, attr)
                 if hit is not None:
                     return CallTarget((hit,), True, f"method {cls}.{attr}", bound=_is_classmethod(hit[1]))
+            # obj.method(...) where obj is a module-level instance of a project class (PR-17)
+            cls = None
+            if head and attr:
+                cls = project.instance_class(head) or project.instance_class(f"{self.module.qualname}.{head}")
+            if cls is not None and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) \
+                    and node.func.value.id not in scope:
+                hit = project.class_method(cls, attr)
+                if hit is not None:
+                    return CallTarget((hit,), True, f"method {cls}.{attr}")
         if not method or not isinstance(node.func, ast.Attribute) or self._is_module_ref(node.func, scope):
             return None
         recv_node = node.func.value
