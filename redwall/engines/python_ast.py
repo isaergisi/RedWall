@@ -327,6 +327,19 @@ def _fixed_origin(f: Flow) -> bool:
     return _ORIGIN in f.safe_for
 
 
+_RELATIVE = "relative-path"  # safe_for mark: the string starts with a fixed path ("/items/"), no host (not a sink kind)
+_HTTP_CLIENT = "http-client"  # Flow tag: an HTTP client object (requests.Session, httpx.Client, ...)
+_HTTP_CLIENT_BASE = "http-client-base"  # Flow tag: an HTTP client created with a fixed ``base_url``
+
+
+def _relative_path(f: Flow) -> bool:
+    """A string that starts with a fixed absolute path and no host: ``"/items/" + x``. Sent by a client that
+    has a ``base_url``, it stays on that server whatever follows (phase 3 D7a)."""
+    if f.level == CONST:
+        return isinstance(f.value, str) and f.value.startswith("/") and not f.value.startswith(("//", "/\\"))
+    return _RELATIVE in f.safe_for
+
+
 _SQL_ESCAPED = "sql-escaped"  # safe_for mark: escaped for a quoted SQL string literal (not a sink kind)
 _ESCAPED_PART = "sql-escaped-part"  # tag: a string built with an escaped part (look at the whole ``+`` chain)
 _QUOTES = ("'", '"')
@@ -404,6 +417,8 @@ def _build(flows: Sequence[Flow]) -> Flow:
     top = _join(flows)
     # Text appended to a fixed origin cannot change the server: not SSRF, still request data for other sinks.
     origin = frozenset({"ssrf", _ORIGIN}) if flows and _fixed_origin(flows[0]) else frozenset()
+    if flows and _relative_path(flows[0]):
+        origin = origin | {_RELATIVE}
     # An escaped part is only safe where it is placed; the built string is not "escaped" itself.
     part = frozenset({_ESCAPED_PART}) if any(_SQL_ESCAPED in f.safe_for or _ESCAPED_PART in f.tags
                                              for f in flows) else frozenset()
@@ -863,6 +878,9 @@ class _Project:
         self._consts: Dict[Tuple[str, str], Any] = {}
         self._attrs: Dict[str, Tuple[Dict[str, Any], FrozenSet[str]]] = {}
         self._family: Dict[str, List[str]] = {}
+        self._clients: Dict[Tuple[str, str], Optional[str]] = {}  # (class, attr) -> HTTP client tag (phase 3 D7a)
+        self._class_clients: Dict[str, Dict[str, Set[Optional[str]]]] = {}  # class -> attr -> what its own code assigns
+        self._client_modules: Dict[str, bool] = {}  # module -> imports an HTTP client library
         self._cache: Dict[int, Optional[Summary]] = {}
         self._busy: Set[int] = set()
         self._stack: List[int] = []                       # summaries being computed, outermost first
@@ -1209,9 +1227,13 @@ class _Project:
         hit = self.functions.get(name)
         return self.summary(*hit) if hit else None
 
+    # Method names too common on library objects to pick a project method by name alone. The HTTP verbs
+    # (phase 3 D7a): ``queue.put(x)``, ``redis.delete(key)`` or ``client.request(...)`` on an object of
+    # unknown type must not be taken for the project's own ``put``/``delete``/``request`` methods.
     _BUILTIN_METHODS = frozenset(
         set(dir(str)) | set(dir(dict)) | set(dir(list)) | set(dir(set)) | set(dir(bytes))
-        | {"execute", "search", "xpath", "run", "open", "read", "get", "post", "write", "close", "send"})
+        | {"execute", "search", "xpath", "run", "open", "read", "get", "post", "write", "close", "send",
+           "put", "patch", "delete", "head", "options", "request", "stream"})
 
     def lookup_method(self, method: str) -> Optional[Summary]:
         if method in self._BUILTIN_METHODS:
@@ -1414,6 +1436,9 @@ class _ModuleAnalyzer:
                 v = self.project.class_constant(classes[0], node.attr)
                 if v is not NOVALUE:
                     return _const(v)
+            client = self._client_attr(classes, node.attr)
+            if client:
+                return Flow(UNKNOWN, tags=frozenset({client}))
             return _UNKNOWN
         if isinstance(node, ast.Subscript):
             return self._subscript_flow(node, scope)
@@ -1679,6 +1704,9 @@ class _ModuleAnalyzer:
             return _collapse(_CONST, *args) if args and args[0].level != CONST else _CONST
         if name in kb.SAX_PARSER_FACTORIES:
             return Flow(UNKNOWN, tags=frozenset({"sax-parser"}))
+        if name in kb.HTTP_CLIENT_FACTORIES:
+            return Flow(UNKNOWN, tags=frozenset({_HTTP_CLIENT_BASE if _kw(node, "base_url") is not None
+                                                 else _HTTP_CLIENT}))
         if name in kb.LXML_PARSERS:
             resolve = _kw(node, "resolve_entities")
             unsafe = _is_true(resolve) or _is_false(_kw(node, "no_network"))
@@ -1780,6 +1808,8 @@ class _ModuleAnalyzer:
         if isinstance(node.func, ast.Attribute):
             receiver = self.flow(node.func.value, scope)
             rv = _value(receiver)
+            if method in kb.HTTP_CLIENT_METHODS and receiver.tags & {_HTTP_CLIENT, _HTTP_CLIENT_BASE}:
+                return _UNKNOWN  # a response, like requests.get(...)
             # Constant folding of pure str methods.
             if method in kb.FOLDABLE_STR_METHODS and isinstance(rv, (str, bytes)):
                 vals = [_value(a) for a in args]
@@ -1801,6 +1831,8 @@ class _ModuleAnalyzer:
                     head = _format_prefix(rv, args, named)
                     if head and _FIXED_ORIGIN.match(head):  # "{0}/projects/{1}".format(BASE_URL, x)
                         out = replace(out, safe_for=out.safe_for | {"ssrf", _ORIGIN})
+                    elif head and _relative_path(_const(head)):
+                        out = replace(out, safe_for=out.safe_for | {_RELATIVE})
                 if method == "replace" and out.level == TAINTED and len(args) >= 2:
                     old, new = _value(args[0]), _value(args[1])
                     if isinstance(old, str) and isinstance(new, str) and old in ("'", '"') and old not in new:
@@ -1898,6 +1930,10 @@ class _ModuleAnalyzer:
             annotated = self._annotation_class(a.annotation) if a.arg in params else None
             if annotated:
                 scope[a.arg] = self._instance(annotated, base=scope[a.arg])
+            elif a.arg in params:
+                client = self._client_annotation(self.module, a.annotation)
+                if client:
+                    scope[a.arg] = replace(scope[a.arg], tags=scope[a.arg].tags | {client})
         self.route_stack.append(False)
         if owner:
             self.class_stack.append(owner)  # super() inside the method
@@ -2098,7 +2134,9 @@ class _ModuleAnalyzer:
                                                           function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
             else:
                 annotated = self._annotation_class(a.annotation)
-                scope[a.arg] = self._instance(annotated) if annotated else _UNKNOWN
+                client = self._client_annotation(self.module, a.annotation)
+                scope[a.arg] = self._instance(annotated) if annotated else \
+                    Flow(UNKNOWN, tags=frozenset({client})) if client else _UNKNOWN
         return scope, is_route
 
     def _grpc_request_param(self, fn: ast.AST, positional: List[ast.arg]) -> Optional[str]:
@@ -2214,6 +2252,83 @@ class _ModuleAnalyzer:
         if not name:
             return None
         return self.project.find_class(name) or self.project.find_class(f"{self.module.qualname}.{name}")
+
+    def _client_annotation(self, module: "_Module", node: Optional[ast.expr]) -> Optional[str]:
+        """``client: httpx.AsyncClient`` (also ``Optional[...]``, ``X | None`` and a string annotation): the
+        HTTP client tag, else None. The annotation says nothing about a ``base_url``."""
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            try:
+                node = ast.parse(node.value, mode="eval").body
+            except SyntaxError:
+                return None
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            return self._client_annotation(module, node.left) or self._client_annotation(module, node.right)
+        if isinstance(node, ast.Subscript) and self._resolve_in(module, node.value).rsplit(".", 1)[-1] == "Optional":
+            return self._client_annotation(module, node.slice)
+        return _HTTP_CLIENT if node is not None and self._resolve_in(module, node) in kb.HTTP_CLIENT_FACTORIES \
+            else None
+
+    def _client_attr(self, classes: List[str], attr: str) -> Optional[str]:
+        """``self._client`` where every assignment of ``_client`` in the class family creates an HTTP client
+        (``self._client = httpx.Client()``) or the class body annotates it as one: the client tag."""
+        cache = self.project._clients
+        tags: Set[Optional[str]] = set()
+        for cls in classes[:4]:
+            key = (cls, attr)
+            if key not in cache:
+                found: Set[Optional[str]] = set()
+                family = self.project.mro(cls) + self.project.subclasses(cls)
+                if any(self._imports_http_client(c) for c in family):
+                    for c in family:
+                        found |= self._class_client_attrs(c).get(attr, set())
+                cache[key] = (next(iter(found)) if len(found) == 1 else None) if found else None
+            tags.add(cache[key])
+        return tags.pop() if len(tags) == 1 else None
+
+    def _imports_http_client(self, cls: str) -> bool:
+        """Does the module that defines ``cls`` import an HTTP client library? (No client can be created or
+        annotated there otherwise: the family's classes are not walked.)"""
+        hit = self.project.class_defs.get(cls)
+        if hit is None:
+            return False
+        module = hit[0]
+        done = self.project._client_modules.get(module.qualname)
+        if done is None:
+            done = module.imports(*kb.HTTP_CLIENT_LIBRARIES)
+            self.project._client_modules[module.qualname] = done
+        return done
+
+    def _class_client_attrs(self, cls: str) -> Dict[str, Set[Optional[str]]]:
+        """What the class's own code assigns to each ``self.<attr>`` (and annotates in its body): the HTTP
+        client tag of an assignment that creates a client, None for anything else. One walk per class."""
+        done = self.project._class_clients.get(cls)
+        if done is not None:
+            return done
+        out: Dict[str, Set[Optional[str]]] = {}
+        self.project._class_clients[cls] = out
+        hit = self.project.class_defs.get(cls)
+        if hit is None:
+            return out
+        module, cdef = hit
+        for node in cdef.body:
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                out.setdefault(node.target.id, set()).add(self._client_annotation(module, node.annotation))
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for n in ast.walk(node):
+                    targets = n.targets if isinstance(n, ast.Assign) else \
+                        [n.target] if isinstance(n, ast.AnnAssign) and n.value is not None else []
+                    for t in targets:
+                        if not (isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"):
+                            continue
+                        v = n.value
+                        if isinstance(v, ast.Constant) and v.value is None:
+                            continue
+                        if isinstance(v, ast.Call) and self._resolve_in(module, v.func) in kb.HTTP_CLIENT_FACTORIES:
+                            out.setdefault(t.attr, set()).add(
+                                _HTTP_CLIENT_BASE if _kw(v, "base_url") is not None else _HTTP_CLIENT)
+                        else:
+                            out.setdefault(t.attr, set()).add(None)
+        return out
 
     def _annotation_class(self, node: Optional[ast.expr]) -> Optional[str]:
         if node is None:
@@ -3109,8 +3224,24 @@ class _ModuleAnalyzer:
                                  f"`.{method}()` is called on a path built from user input.")
                     return
 
+        if method in kb.HTTP_CLIENT_METHODS and isinstance(call.func, ast.Attribute) \
+                and not self._is_module_ref(call.func, scope):
+            recv = self.flow(call.func.value, scope)
+            client = recv.tags & {_HTTP_CLIENT, _HTTP_CLIENT_BASE}
+            if client:
+                # ``session.get(url)`` on an HTTP client object (phase 3 D7a).
+                url = self.flow(_arg(call, kb.HTTP_CLIENT_METHODS[method], "url"), scope)
+                if _HTTP_CLIENT_BASE in client and _relative_path(url):
+                    return  # "/items/" + x sent by a client with a fixed base_url stays on that server
+                f = url.for_kind("ssrf")
+                if f.level == TAINTED:
+                    self._report("RW-PY-SSRF", call, f, f".{method}()",
+                                 f"URL passed to `.{method}()` of an HTTP client comes from user input.")
+                return
         if name.startswith(kb.SSRF_PREFIXES) or name in kb.SSRF_FUNCS:
-            f = self.flow(first if first is not None else _kw(call, "url"), scope).for_kind("ssrf")
+            # requests.request(method, url): the URL is the second argument (phase 3 D7a)
+            url = _arg(call, 1 if name in kb.SSRF_METHOD_FIRST else 0, "url")
+            f = self.flow(url, scope).for_kind("ssrf")
             if f.level == TAINTED:
                 self._report("RW-PY-SSRF", call, f, f"{name}()", f"URL passed to `{name}()` comes from user input.")
             return

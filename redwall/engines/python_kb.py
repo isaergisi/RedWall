@@ -262,6 +262,26 @@ def is_metadata_sink(sink: str) -> bool:
 
 SSRF_PREFIXES = ("requests.", "httpx.", "urllib.request.urlopen", "urllib3.request")
 SSRF_FUNCS = {"urlopen"}
+# ``requests.request(method, url)``: the URL is the second argument (phase 3 D7a).
+SSRF_METHOD_FIRST = frozenset({"requests.request", "requests.api.request", "httpx.request", "httpx.stream",
+                               "urllib3.request"})
+# HTTP client objects (phase 3 D7a). ``requests.Session()``, ``httpx.AsyncClient()`` or
+# ``aiohttp.ClientSession()`` send a request to the URL given to their request methods, like the module
+# functions. Modern code makes most of its outgoing requests through one of these.
+HTTP_CLIENT_FACTORIES = frozenset({
+    "requests.Session", "requests.session", "requests.sessions.Session", "requests.sessions.session",
+    "httpx.Client", "httpx.AsyncClient", "aiohttp.ClientSession", "aiohttp.client.ClientSession",
+    "urllib3.PoolManager", "urllib3.ProxyManager", "urllib3.poolmanager.PoolManager",
+    "urllib3.poolmanager.ProxyManager", "urllib.request.build_opener",
+    "tornado.httpclient.AsyncHTTPClient", "tornado.httpclient.HTTPClient",
+})
+HTTP_CLIENT_LIBRARIES = ("requests", "httpx", "aiohttp", "urllib3", "urllib.request", "tornado.httpclient")
+# request method -> position of the URL argument (the keyword is ``url`` in every one of these libraries)
+HTTP_CLIENT_METHODS = {
+    **{m: 0 for m in ("get", "post", "put", "patch", "delete", "head", "options", "ws_connect", "open",
+                      "fetch")},
+    "request": 1, "stream": 1, "urlopen": 1,
+}
 WEAK_HASHES = {"md5", "sha1"}
 
 REDIRECT_FUNCS = {
