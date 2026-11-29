@@ -1538,7 +1538,10 @@ class _ModuleAnalyzer:
                     return _CONST
             return _CONST  # booleans / numbers are not injectable strings
         if isinstance(node, ast.NamedExpr):
-            return self.flow(node.value, scope)
+            # ``if is_url(url := body.decode()):`` binds ``url`` as well (phase 3 D7, PR-14).
+            value = self.flow(node.value, scope)
+            self._bind(node.target, value, scope, node.lineno)
+            return value
         if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
             inner = Scope(scope)
             for gen in node.generators:
