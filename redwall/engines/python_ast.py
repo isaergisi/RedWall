@@ -703,6 +703,20 @@ def _deny_kinds(text: Any) -> Set[str]:
 
 
 _TYPED_ROUTE_PARAM = re.compile(r"<(?:int|float|uuid)(?:\([^)]*\))?:(\w+)>")
+# A check on one part of a parsed URL (phase 3 D7, PR-15). ``urlparse(u).scheme in {"http", "https"}`` says nothing
+# about the host, path or query: it validates nothing. An allow-listed host (``.hostname``/``.netloc``) keeps a
+# request or a redirect on known servers (SSRF, open redirect), but the rest of the URL is still the client's.
+_URL_PART_KINDS: Dict[str, FrozenSet[str]] = {"scheme": frozenset(), "hostname": frozenset({"ssrf", "redirect"}),
+                                              "netloc": frozenset({"ssrf", "redirect"})}
+
+
+def _url_part(node: ast.expr) -> str:
+    """``urlparse(u).scheme`` or ``parsed.hostname``: the URL part an expression reads, else ''."""
+    while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("lower", "strip"):
+        node = node.func.value  # parsed.scheme.lower()
+    return node.attr if isinstance(node, ast.Attribute) and node.attr in _URL_PART_KINDS else ""
+
+
 _NON_PATH_KINDS = ("xss", "sqli", "cmdi", "codeinj", "ldap", "xpathi", "redirect", "ssrf", "trustbound", "deser", "ssti")
 _NORMALISERS = {"realpath", "abspath", "normpath", "resolve", "absolute"}
 
@@ -2829,12 +2843,16 @@ class _ModuleAnalyzer:
                     kinds = _deny_kinds(left.value)  # "'../' in x": a deny-list check
                     return (isinstance(op, ast.NotIn), kinds) if kinds else None
                 if not lconst:
-                    return (isinstance(op, ast.In), {kb.ALL})  # allow-list membership
+                    kinds = _URL_PART_KINDS.get(_url_part(left), {kb.ALL})
+                    # allow-list membership; a scheme check clears nothing (kinds empty) but keeps a host check
+                    # or-ed with it: ``if u.netloc not in HOSTS or u.scheme != "https": return``
+                    return isinstance(op, ast.In), set(kinds)
                 return None
             if isinstance(op, (ast.Eq, ast.NotEq, ast.Is, ast.IsNot)) and (rconst or lconst):
                 if isinstance(right, ast.Constant) and right.value is None:
                     return None
-                return (isinstance(op, (ast.Eq, ast.Is)), {kb.ALL})
+                kinds = _URL_PART_KINDS.get(_url_part(right if lconst else left), {kb.ALL})
+                return isinstance(op, (ast.Eq, ast.Is)), set(kinds)
             return None
         if isinstance(test, ast.Call):
             last = test.func.attr if isinstance(test.func, ast.Attribute) else (_dotted(test.func) or "")

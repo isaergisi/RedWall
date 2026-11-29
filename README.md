@@ -91,7 +91,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
   - *Sink'e özgü sanitizer:* `html.escape` değeri yalnızca XSS için temizler, `shlex.quote` yalnızca kabuk için,
     `int()` her yer için.
   - *Doğrulama guard'ları:* `if x not in IZINLI: return`, `if "../" in x: return` (yalnızca path için) ve
-    normalleştirilmiş yolda `startswith` kontrolü, kontrolün geçtiği yolda değeri temizler.
+    normalleştirilmiş yolda `startswith` kontrolü, kontrolün geçtiği yolda değeri temizler. Ayrıştırılmış bir URL'nin
+    yalnızca şemasını kontrol etmek (`urlparse(u).scheme in {"http", "https"}`) hiçbir şeyi temizlemiyor; izinli
+    sunucu kontrolü (`.hostname`, `.netloc`) yalnızca SSRF ve açık yönlendirme için temizliyor (Faz 3 D7, PR-15).
   - *Yardımcı fonksiyon özetleri:* taranan dosyalardaki fonksiyon/metotlar önce özetlenir (kullanıcı girdisi döndürür /
     argümanını geçirir / sabit döndürür). `wrapper.get_form_parameter()` kaynak, hep sabit döndüren yardımcı güvenli sayılır.
     Özet, parametrelerin ulaştığı ilk 16 sink'i tutar; sonrakilerden (en çok 48'e kadar) bir parametrenin o kuraldaki ilk
