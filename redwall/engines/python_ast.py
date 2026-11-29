@@ -564,8 +564,8 @@ def _header_exprs(stmt: ast.stmt) -> Iterable[ast.expr]:
             for item in value:
                 if isinstance(item, ast.expr):
                     yield item
-                elif isinstance(item, ast.withitem):
-                    yield item.context_expr
+            # ``with`` items are checked one by one by the walker: ``with Session() as s, s.post(url):`` uses the
+            # name the first item binds (phase 3 D7, PR-22).
 
 
 def _calls_postorder(node: ast.AST) -> Tuple[ast.Call, ...]:
@@ -2773,6 +2773,7 @@ class _ModuleAnalyzer:
             return self._walk_loop(stmt, scope, for_target=False)
         if isinstance(stmt, (ast.With, ast.AsyncWith)):
             for item in stmt.items:
+                self._check_expr(item.context_expr, scope)
                 self._apply_side_effects(item.context_expr, scope)
                 if item.optional_vars is not None:
                     val = self.flow(item.context_expr, scope)

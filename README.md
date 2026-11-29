@@ -90,7 +90,8 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     `x if <sabit> else y` ve sabit değerli `match` de tek dala iner.
   - *Yol birleştirme:* `if`/`match`/`try`/döngüler kapsamın kopyası üzerinde yürünüp sonra birleştirilir; her zaman
     `return` eden bir dal sonraki koda değer sızdırmaz. `if (url := body.decode()):` gibi bir koşulda `:=` ile atanan
-    ad da bağlanır (Faz 3 D7, PR-14).
+    ad da bağlanır (Faz 3 D7, PR-14). Çok öğeli `with` öğeleri soldan sağa değerlendiriliyor:
+    `with Session() as s, s.post(url):` ikinci öğede `s`'yi görüyor (PR-22).
   - *Kapsayıcı takibi:* sabit anahtar/indeksli `dict`, `list`, `ConfigParser` eleman eleman izlenir
     (`m["b"] = girdi; m["a"]` okumak güvenlidir, `lst.pop(0)` sonrası indeksler kayar).
   - *Sink'e özgü sanitizer:* `html.escape` değeri yalnızca XSS için temizler, `shlex.quote` yalnızca kabuk için,
