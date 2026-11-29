@@ -174,7 +174,7 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
 
 | Motor | Kurallar |
 |---|---|
-| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec ve `js2py.eval_js`, güvensiz deserialization (pickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib`), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
+| python-ast | SQL injection, komut enjeksiyonu (`shell=True` ve `["sh", "-c", ...]` listeleri), eval/exec ve `js2py.eval_js`, güvensiz deserialization (pickle, yaml.load), SSTI, yansıyan XSS (Flask view dönüşü, `make_response`, Django `HttpResponse`) ve Markup XSS, path traversal (`open`, `codecs.open`, `os.path.*`, `pathlib` dosya metotları; `Path(x)` kurmak tek başına bulgu değil), SSRF, LDAP injection, XPath injection, XXE (dış varlıkları açık sax/lxml parser), açık yönlendirme, güven sınırı ihlali (oturuma kullanıcı girdisi), zayıf rastgele sayı (`random.*`), `secure` bayraksız cookie, `verify=False`, `debug=True`, MD5/SHA-1, `tempfile.mktemp` |
 | opengrep (JS/TS) | eval / new Function, child_process komut enjeksiyonu, SQL injection, innerHTML / document.write / dangerouslySetInnerHTML XSS, `rejectUnauthorized: false`, MD5/SHA-1 |
 | secrets | Özel anahtar, AWS, GitHub, Slack, Stripe, Google API anahtarı, entropiye göre genel şifre/token |
 
