@@ -1,0 +1,1229 @@
+{
+ "_comment": [
+  "Second development set (dev2), phase 3 D7. Built from GitHub advisories in the OSV PyPI feed, chosen by",
+  "the rules in docs/arastirma/faz3-dev2-secim.md before RedWall was run on any of them. Stratum A: advisories",
+  "published in 2026; stratum B: 2022-06 to 2025. Line numbers are at `ref` and were read from the fix diff.",
+  "This is a development set: rules may be tuned against it. The unseen set stays benchmarks/heldout/cases.json.",
+  "A project without `fixed_ref` has no clean negative tree (fix not in code, or the sink stays behind a",
+  "guard); the selection log says which and why."
+ ],
+ "projects": {
+  "aitgui": {
+   "repo": "NASA-AMMOS/AIT-GUI",
+   "ref": "fc58ddd2d603fc3258d7963115d8a16b104cebb3",
+   "fixed_ref": "beb8fc0813eded89f985d3eb9a73535dd327726d",
+   "scope": "ait/gui"
+  },
+  "rembg-sam": {
+   "repo": "danielgatis/rembg",
+   "ref": "17820f0ffd3ca11e2907d2a3ffef3abded5c9f0f",
+   "fixed_ref": "b2758c6b39bb2b02df90a03128110339476984d3",
+   "scope": "rembg"
+  },
+  "rembg-ssrf": {
+   "repo": "danielgatis/rembg",
+   "ref": "7c76d3cdc5757ffbda6a76664b24cfbecdb80273",
+   "fixed_ref": "07ad0d493057bddf821dcc3e2410eb7e065257c0",
+   "scope": "rembg"
+  },
+  "khoj": {
+   "repo": "khoj-ai/khoj",
+   "ref": "9cbf620e45e4f2d589fa0d51121a902334edf1fa",
+   "fixed_ref": "21c51b9ace4eb59ce79ac0a93b917289824195cf",
+   "scope": "src/khoj"
+  },
+  "opencve": {
+   "repo": "opencve/opencve",
+   "ref": "928bbadbb1672051bcfc2a6289a9e6a8f029c106",
+   "fixed_ref": "0af7f894debc95c67fa53e7ba5a6cdecb10c34f0",
+   "scope": "web"
+  },
+  "chainlit": {
+   "repo": "Chainlit/chainlit",
+   "ref": "b8506a47fa59d7eaba40ad6d27496c2605a64cb9",
+   "fixed_ref": "0565fd0eccb915fce159929598b053ed79f6e0c9",
+   "scope": "backend/chainlit"
+  },
+  "contextforge": {
+   "repo": "IBM/mcp-context-forge",
+   "ref": "0f8e0ad679f1fff685f486e17f642ac863c8ca9e",
+   "fixed_ref": "4d31004661858a2e99055b3c0c9f14218b8f7120",
+   "scope": "mcpgateway"
+  },
+  "atomicagents": {
+   "repo": "dep0we/atomic-agents-stack",
+   "ref": "da861310c27c87e1a0187e71ea7ff53817e54648",
+   "fixed_ref": "ec474f458122c5c0ca718d0df3078c8080338b2c",
+   "scope": "atomic_agents"
+  },
+  "flyto": {
+   "repo": "flytohub/flyto-core",
+   "ref": "2471c6e774102fcca21c61eb66cae057c0f0cecf",
+   "fixed_ref": "0a0a528520ec18f5a21f1ddf858a71cc1edfb6e9",
+   "scope": "src/core"
+  },
+  "changedetection": {
+   "repo": "dgtlmoon/changedetection.io",
+   "ref": "a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5",
+   "fixed_ref": "fe7aa38c651d73fe5f41ce09855fa8f97193747b",
+   "scope": "changedetectionio"
+  },
+  "astrbot-a": {
+   "repo": "AstrBotDevs/AstrBot",
+   "ref": "9f8ce247266e1ab2a2075845cd50fc0b59e94cdb",
+   "fixed_ref": "aaec41e5054569ceaa1113593a34da7568e2d211",
+   "scope": "astrbot"
+  },
+  "pipecat": {
+   "repo": "pipecat-ai/pipecat",
+   "ref": "b2b7e9ee6f8819c35cceb59fa6f2f12b3ffc63d0",
+   "fixed_ref": "7519c26ac5508573c35fa3a9c4717b013993d129",
+   "scope": "src/pipecat"
+  },
+  "firefighter": {
+   "repo": "ManoManoTech/firefighter-incident",
+   "ref": "59680ef1299b0169c18c81463db4a1ae7034b9b7",
+   "fixed_ref": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+   "scope": "src/firefighter"
+  },
+  "pygeoapi-stac": {
+   "repo": "geopython/pygeoapi",
+   "ref": "e80347d782ca4a076a2825920b0082701ceef909",
+   "fixed_ref": "bf25b8695edbdd5476eeffc102b633d1d3e45f52",
+   "scope": "pygeoapi"
+  },
+  "pygeoapi-proc": {
+   "repo": "geopython/pygeoapi",
+   "ref": "bf25b8695edbdd5476eeffc102b633d1d3e45f52",
+   "fixed_ref": "3a63f5b0cc6275e3ae0edb47726b13a43cdd90ef",
+   "scope": "pygeoapi"
+  },
+  "gramps": {
+   "repo": "gramps-project/gramps-web-api",
+   "ref": "f75f37f39151d1bb36acdad9a2f9e0f2617631c3",
+   "fixed_ref": "3ed4342711e3ec849552df09b1fe2fbf2ca5c29a",
+   "scope": "gramps_webapi"
+  },
+  "mesop": {
+   "repo": "mesop-dev/mesop",
+   "ref": "c6b382f363b73ac32c402a2db3aadc7784f66a5b",
+   "scope": "ai"
+  },
+  "bentoml-pickle": {
+   "repo": "bentoml/BentoML",
+   "ref": "93717e2668150df6e132dea71cf026148498914c",
+   "scope": "src"
+  },
+  "bentoml-ssrf": {
+   "repo": "bentoml/BentoML",
+   "ref": "c8ffb58d936d2ba998d1b49d87c665768f2f6f73",
+   "fixed_ref": "534c3584621da4ab954bdc3d814cc66b95ae5fb8",
+   "scope": "src"
+  },
+  "datasette": {
+   "repo": "simonw/datasette",
+   "ref": "295e4a2e87464fc1838d6278308bf151bc14ba73",
+   "fixed_ref": "f257ca6edb64848c3b04b54d41e347c54fe57c05",
+   "scope": "datasette"
+  },
+  "docmerge": {
+   "repo": "adfinis/document-merge-service",
+   "ref": "696f920a66c7c9d45638f97c62f6480506d87fdb",
+   "fixed_ref": "a1edd39d33d1bdf75c31ea01c317547be90ca074",
+   "scope": "document_merge_service"
+  },
+  "fugue": {
+   "repo": "fugue-project/fugue",
+   "ref": "16416af693d03749fc875a42dc9e97fcfb0362c2",
+   "scope": "fugue"
+  },
+  "llamafactory": {
+   "repo": "hiyouga/LLaMA-Factory",
+   "ref": "c8f199881aa954025f9b022f0f6b4fa7136466ad",
+   "fixed_ref": "b3aa80d54a67da45e9e237e349486fb9c162b2ac",
+   "scope": "src/llamafactory"
+  },
+  "lightrag": {
+   "repo": "HKUDS/LightRAG",
+   "ref": "44daf515016d30824179ef07b68bf0ad758c3e88",
+   "fixed_ref": "60777d535b719631680bcf5d0969bdef79ca4eaf",
+   "scope": "lightrag"
+  },
+  "dbgpt-upload": {
+   "repo": "eosphoros-ai/DB-GPT",
+   "ref": "b392d51adfbfe84364b83c83b463b7c6fa4312bc",
+   "fixed_ref": "780ce803e325b87f4ddfbe5824451e379aeee56c",
+   "scope": "dbgpt/app"
+  },
+  "astrbot-b": {
+   "repo": "AstrBotDevs/AstrBot",
+   "ref": "2fc0ec0f720ef96b6fba4b453538dbc91978189a",
+   "fixed_ref": "cceadf222c46813c7f41115b40d371e7eb91e492",
+   "scope": "astrbot"
+  },
+  "rdiffweb": {
+   "repo": "ikus060/rdiffweb",
+   "ref": "ee98e5af78ec60db8a17fef6ea0ca250e3f31eec",
+   "fixed_ref": "323383d1db656f1b1291be529947bd943a6b0e99",
+   "scope": "rdiffweb"
+  },
+  "dtale": {
+   "repo": "man-group/dtale",
+   "ref": "063423aa433c5342885415df51b2d988df309720",
+   "scope": "dtale"
+  },
+  "arches": {
+   "repo": "archesproject/arches",
+   "ref": "75ce8f7cb9c08caf608569797a40ca9be585b182",
+   "fixed_ref": "7ed53e23a616edf3301d95814d9d64de5e3072a9",
+   "scope": "arches/app"
+  },
+  "scancodeio": {
+   "repo": "nexB/scancode.io",
+   "ref": "2f5a6cce23058684633326fc27b0f052a218b64e",
+   "fixed_ref": "07ec0de1964b14bf085a1c9a27ece2b61ab6105c",
+   "scope": "scanpipe"
+  },
+  "consoleme": {
+   "repo": "Netflix/consoleme",
+   "ref": "b7467826964737b760531318758d19962e3400b3",
+   "fixed_ref": "2795a2bd553938a21c0643b37452971625ce67f5",
+   "scope": "consoleme"
+  },
+  "dbgpt-sql": {
+   "repo": "eosphoros-ai/DB-GPT",
+   "ref": "d40e80153b743c9763e397ce2bb4b40568912152",
+   "scope": "dbgpt/app"
+  }
+ },
+ "cases": [
+  {
+   "id": "aitgui-script",
+   "project": "aitgui",
+   "advisory": "GHSA-jrjx-9jjw-747m",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "bottle form scriptPath -> os.path.join(ScriptRoot, name) -> gevent.spawn(bg_exec_script) -> open()",
+   "sources": [
+    {
+     "file": "ait/gui/__init__.py",
+     "lines": [
+      1130,
+      1130
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "ait/gui/__init__.py",
+     "lines": [
+      1133,
+      1136
+     ]
+    },
+    {
+     "file": "ait/gui/__init__.py",
+     "lines": [
+      1186,
+      1186
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rembg-sam-model",
+   "project": "rembg-sam",
+   "advisory": "GHSA-qr6x-7v33-6qmg",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "FastAPI extras JSON sam_model -> session kwargs -> model file name -> pooch download path / onnx InferenceSession",
+   "sources": [
+    {
+     "file": "rembg/commands/s_command.py",
+     "lines": [
+      139,
+      141
+     ]
+    },
+    {
+     "file": "rembg/commands/s_command.py",
+     "lines": [
+      208,
+      213
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "rembg/sessions/sam.py",
+     "lines": [
+      157,
+      164
+     ]
+    },
+    {
+     "file": "rembg/sessions/sam.py",
+     "lines": [
+      341,
+      355
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rembg-url",
+   "project": "rembg-ssrf",
+   "advisory": "GHSA-55v6-g8pm-pw4c",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "FastAPI query url -> aiohttp/requests GET of the user URL",
+   "sources": [
+    {
+     "file": "rembg/commands/s_command.py",
+     "lines": [
+      248,
+      248
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "rembg/commands/s_command.py",
+     "lines": [
+      253,
+      254
+     ]
+    }
+   ]
+  },
+  {
+   "id": "khoj-home",
+   "project": "khoj",
+   "advisory": "GHSA-62mm-xwmv-crhg",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "FastAPI path segment -> path join under the landing page dir -> FileResponse",
+   "sources": [
+    {
+     "file": "src/khoj/routers/web_client.py",
+     "lines": [
+      47,
+      47
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/khoj/routers/web_client.py",
+     "lines": [
+      49,
+      49
+     ]
+    }
+   ]
+  },
+  {
+   "id": "opencve-webhook",
+   "project": "opencve",
+   "advisory": "GHSA-ch3g-4xvr-674q",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "Django form webhook/slack URL stored on the notification -> requests POST when testing/sending",
+   "sources": [
+    {
+     "file": "web/projects/views.py",
+     "lines": [
+      559,
+      561
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "web/projects/notifications.py",
+     "lines": [
+      60,
+      74
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chainlit-mcp-stdio",
+   "project": "chainlit",
+   "advisory": "GHSA-w3fx-mc44-mf6j",
+   "cwe": "78",
+   "stratum": "A",
+   "note": "FastAPI JSON body (MCP connect, stdio) -> command parsed with shlex -> stdio client spawns the process",
+   "sources": [
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1310,
+      1310
+     ]
+    },
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1393,
+      1393
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1442,
+      1446
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chainlit-mcp-http",
+   "project": "chainlit",
+   "advisory": "GHSA-hvfh-5mj3-5f3j",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "FastAPI JSON body (MCP connect, sse/streamable-http) -> client connects to the user URL",
+   "sources": [
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1383,
+      1383
+     ]
+    },
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1404,
+      1404
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1434,
+      1435
+     ]
+    },
+    {
+     "file": "backend/chainlit/server.py",
+     "lines": [
+      1450,
+      1451
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contextforge-ssti",
+   "project": "contextforge",
+   "advisory": "GHSA-vwf3-4xxj-qg6h",
+   "cwe": "1336",
+   "stratum": "A",
+   "note": "stored flow: prompt template saved from the API body -> jinja2 Environment.from_string(template).render",
+   "sources": [
+    {
+     "file": "mcpgateway/main.py",
+     "lines": [
+      6267,
+      6330
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "mcpgateway/services/prompt_service.py",
+     "lines": [
+      106,
+      106
+     ]
+    },
+    {
+     "file": "mcpgateway/services/prompt_service.py",
+     "lines": [
+      2865,
+      2889
+     ]
+    }
+   ]
+  },
+  {
+   "id": "atomicagents-dashboard",
+   "project": "atomicagents",
+   "advisory": "GHSA-rm43-82j9-r4mj",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "BaseHTTPRequestHandler self.path -> joined under the dashboard dir -> open()",
+   "sources": [
+    {
+     "file": "atomic_agents/dashboard/serve.py",
+     "lines": [
+      54,
+      54
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "atomic_agents/dashboard/serve.py",
+     "lines": [
+      67,
+      81
+     ]
+    },
+    {
+     "file": "atomic_agents/dashboard/serve.py",
+     "lines": [
+      109,
+      109
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flyto-callback",
+   "project": "flyto",
+   "advisory": "GHSA-jx74-cqjv-2c67",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "verification /run JSON callback_url -> httpx POST to the callback",
+   "sources": [
+    {
+     "file": "src/core/verification_service.py",
+     "lines": [
+      364,
+      364
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/core/verification_service.py",
+     "lines": [
+      330,
+      331
+     ]
+    }
+   ]
+  },
+  {
+   "id": "changedetection-watch-url",
+   "project": "changedetection",
+   "advisory": "GHSA-3c45-4pj5-ch7m",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "stored flow: watch URL from the REST API -> background fetcher requests.request(url)",
+   "sources": [
+    {
+     "file": "changedetectionio/api/Watch.py",
+     "lines": [
+      425,
+      426
+     ]
+    },
+    {
+     "file": "changedetectionio/api/Watch.py",
+     "lines": [
+      150,
+      151
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "changedetectionio/content_fetchers/requests.py",
+     "lines": [
+      83,
+      85
+     ]
+    }
+   ]
+  },
+  {
+   "id": "astrbot-post-file",
+   "project": "astrbot-a",
+   "advisory": "GHSA-f63h-wc26-pmvc",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "Quart upload filename -> os.path.join(attachments dir, filename) -> file.save()",
+   "sources": [
+    {
+     "file": "astrbot/dashboard/routes/chat.py",
+     "lines": [
+      331,
+      336
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "astrbot/dashboard/routes/chat.py",
+     "lines": [
+      349,
+      350
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pipecat-files",
+   "project": "pipecat",
+   "advisory": "GHSA-3363-2ph6-35wh",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "FastAPI path parameter -> Path join under the downloads dir -> FileResponse",
+   "sources": [
+    {
+     "file": "src/pipecat/runner/run.py",
+     "lines": [
+      250,
+      250
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/pipecat/runner/run.py",
+     "lines": [
+      256,
+      262
+     ]
+    }
+   ]
+  },
+  {
+   "id": "firefighter-jira-bot",
+   "project": "firefighter",
+   "advisory": "GHSA-fqvv-jvhr-g5jc",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "DRF serializer attachments URLs -> raid client downloads each URL",
+   "sources": [
+    {
+     "file": "src/firefighter/raid/serializers.py",
+     "lines": [
+      254,
+      258
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/firefighter/raid/client.py",
+     "lines": [
+      150,
+      150
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pygeoapi-stac-path",
+   "project": "pygeoapi-stac",
+   "advisory": "GHSA-f6pr-83pg-ghh6",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "Flask path segment -> stac api -> provider (loaded plugin) get_data_path -> self.data + dirpath -> open/listdir",
+   "sources": [
+    {
+     "file": "pygeoapi/flask_app.py",
+     "lines": [
+      567,
+      567
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "pygeoapi/provider/filesystem.py",
+     "lines": [
+      142,
+      142
+     ]
+    },
+    {
+     "file": "pygeoapi/provider/filesystem.py",
+     "lines": [
+      147,
+      147
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pygeoapi-subscriber",
+   "project": "pygeoapi-proc",
+   "advisory": "GHSA-jgvc-94c8-3chc",
+   "cwe": "918",
+   "stratum": "A",
+   "note": "OGC processes execute body subscriber URLs -> manager notifies them with requests.post",
+   "sources": [
+    {
+     "file": "pygeoapi/api/processes.py",
+     "lines": [
+      452,
+      452
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "pygeoapi/process/manager/base.py",
+     "lines": [
+      487,
+      487
+     ]
+    },
+    {
+     "file": "pygeoapi/process/manager/base.py",
+     "lines": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "pygeoapi/process/manager/base.py",
+     "lines": [
+      503,
+      503
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gramps-zip-slip",
+   "project": "gramps",
+   "advisory": "GHSA-m5gr-86j6-99jp",
+   "cwe": "22",
+   "stratum": "A",
+   "note": "uploaded zip archive -> member names used as output paths when extracting media",
+   "sources": [
+    {
+     "file": "gramps_webapi/api/resources/import_media.py",
+     "lines": [
+      44,
+      55
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "gramps_webapi/api/media_importer.py",
+     "lines": [
+      105,
+      105
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mesop-exec-py",
+   "project": "mesop",
+   "advisory": "GHSA-gjgx-rvqr-6w6v",
+   "cwe": "94",
+   "stratum": "A",
+   "note": "Flask JSON body code -> exec() in the sandbox route",
+   "sources": [
+    {
+     "file": "ai/sandbox/wsgi_app.py",
+     "lines": [
+      69,
+      69
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "ai/sandbox/wsgi_app.py",
+     "lines": [
+      73,
+      79
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bentoml-pickle-body",
+   "project": "bentoml-pickle",
+   "advisory": "GHSA-33xw-247w-6hmc",
+   "cwe": "502",
+   "stratum": "B",
+   "note": "Content-Type header picks the serde from a dict; request body -> PickleSerde.deserialize_value -> pickle.loads",
+   "sources": [
+    {
+     "file": "src/_bentoml_impl/server/app.py",
+     "lines": [
+      647,
+      654
+     ]
+    },
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      73,
+      73
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      257,
+      257
+     ]
+    },
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      267,
+      267
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bentoml-url-download",
+   "project": "bentoml-ssrf",
+   "advisory": "GHSA-mrmq-3q62-6cc8",
+   "cwe": "918",
+   "stratum": "B",
+   "note": "request body / multipart value that looks like a URL -> httpx client.get(url)",
+   "sources": [
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      164,
+      164
+     ]
+    },
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      206,
+      206
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      169,
+      169
+     ]
+    },
+    {
+     "file": "src/_bentoml_impl/serde.py",
+     "lines": [
+      195,
+      195
+     ]
+    }
+   ]
+  },
+  {
+   "id": "datasette-slash-redirect",
+   "project": "datasette",
+   "advisory": "GHSA-w832-gg5g-x44m",
+   "cwe": "601",
+   "stratum": "B",
+   "note": "ASGI raw_path ending in / -> asgi_send_redirect(send, path) (//host/ redirects off-site)",
+   "sources": [
+    {
+     "file": "datasette/app.py",
+     "lines": [
+      2147,
+      2148
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "datasette/app.py",
+     "lines": [
+      2155,
+      2155
+     ]
+    }
+   ]
+  },
+  {
+   "id": "docmerge-ssti",
+   "project": "docmerge",
+   "advisory": "GHSA-v5gf-r78h-55q6",
+   "cwe": "1336",
+   "stratum": "B",
+   "note": "DRF upload of a docx template -> engine looked up in a dict -> DocxTemplate(t).render(..., jinja2 Environment)",
+   "sources": [
+    {
+     "file": "document_merge_service/api/serializers.py",
+     "lines": [
+      68,
+      76
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "document_merge_service/api/engines.py",
+     "lines": [
+      152,
+      152
+     ]
+    },
+    {
+     "file": "document_merge_service/api/engines.py",
+     "lines": [
+      156,
+      156
+     ]
+    },
+    {
+     "file": "document_merge_service/api/engines.py",
+     "lines": [
+      174,
+      174
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fugue-rpc-pickle",
+   "project": "fugue",
+   "advisory": "GHSA-xv5p-fjw5-vrj6",
+   "cwe": "502",
+   "stratum": "B",
+   "note": "Flask form value -> base64 decode -> cloudpickle.loads",
+   "sources": [
+    {
+     "file": "fugue/rpc/flask.py",
+     "lines": [
+      93,
+      93
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "fugue/rpc/flask.py",
+     "lines": [
+      130,
+      130
+     ]
+    }
+   ]
+  },
+  {
+   "id": "llamafactory-train-cmd",
+   "project": "llamafactory",
+   "advisory": "GHSA-hj3w-wrh4-44vp",
+   "cwe": "78",
+   "stratum": "B",
+   "note": "Gradio click callback inputs (output_dir) -> save_cmd(args) path -> Popen(f'... {path}', shell=True)",
+   "sources": [
+    {
+     "file": "src/llamafactory/webui/runner.py",
+     "lines": [
+      109,
+      110
+     ]
+    },
+    {
+     "file": "src/llamafactory/webui/runner.py",
+     "lines": [
+      150,
+      150
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "src/llamafactory/webui/runner.py",
+     "lines": [
+      323,
+      323
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lightrag-upload",
+   "project": "lightrag",
+   "advisory": "GHSA-v9w6-9hq9-33ch",
+   "cwe": "22",
+   "stratum": "B",
+   "note": "FastAPI UploadFile filename -> input_dir / filename -> open(path, 'wb')",
+   "sources": [
+    {
+     "file": "lightrag/api/routers/document_routes.py",
+     "lines": [
+      967,
+      968
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "lightrag/api/routers/document_routes.py",
+     "lines": [
+      1003,
+      1003
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dbgpt-doc-upload",
+   "project": "dbgpt-upload",
+   "advisory": "GHSA-j9g7-mqhh-9hxf",
+   "cwe": "22",
+   "stratum": "B",
+   "note": "FastAPI path space_name and UploadFile filename -> os.path.join(root, space, filename) -> makedirs / shutil.move",
+   "sources": [
+    {
+     "file": "dbgpt/app/knowledge/api.py",
+     "lines": [
+      334,
+      338
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "dbgpt/app/knowledge/api.py",
+     "lines": [
+      344,
+      344
+     ]
+    },
+    {
+     "file": "dbgpt/app/knowledge/api.py",
+     "lines": [
+      351,
+      354
+     ]
+    }
+   ]
+  },
+  {
+   "id": "astrbot-get-file",
+   "project": "astrbot-b",
+   "advisory": "GHSA-cq37-g2qp-3c2p",
+   "cwe": "22",
+   "stratum": "B",
+   "note": "Quart query filename -> open(os.path.join(imgs_dir, filename))",
+   "sources": [
+    {
+     "file": "astrbot/dashboard/routes/chat.py",
+     "lines": [
+      59,
+      59
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "astrbot/dashboard/routes/chat.py",
+     "lines": [
+      64,
+      64
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rdiffweb-static",
+   "project": "rdiffweb",
+   "advisory": "GHSA-hrrm-895h-xh34",
+   "cwe": "22",
+   "stratum": "B",
+   "note": "CherryPy exposed handler *args -> os.path.join(path, *args) (startswith check without normalising) -> serve_file",
+   "sources": [
+    {
+     "file": "rdiffweb/controller/dispatch.py",
+     "lines": [
+      118,
+      118
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "rdiffweb/controller/dispatch.py",
+     "lines": [
+      125,
+      125
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dtale-web-upload",
+   "project": "dtale",
+   "advisory": "GHSA-7hfx-h3j3-rwq4",
+   "cwe": "918",
+   "stratum": "B",
+   "note": "Flask query url via get_str_arg(request, 'url') -> loader(**kwargs) -> handle_path -> requests.get(path)",
+   "sources": [
+    {
+     "file": "dtale/views.py",
+     "lines": [
+      3930,
+      3930
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "dtale/cli/clickutils.py",
+     "lines": [
+      244,
+      244
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arches-dropdown-sql",
+   "project": "arches",
+   "advisory": "GHSA-gmpq-xrxj-xh8m",
+   "cwe": "89",
+   "stratum": "B",
+   "note": "Django GET query -> str.format into SQL -> cursor.execute (view and Concept.get_child_edges)",
+   "sources": [
+    {
+     "file": "arches/app/views/concept.py",
+     "lines": [
+      383,
+      383
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "arches/app/views/concept.py",
+     "lines": [
+      426,
+      426
+     ]
+    },
+    {
+     "file": "arches/app/models/concept.py",
+     "lines": [
+      723,
+      723
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scancodeio-docker-fetch",
+   "project": "scancodeio",
+   "advisory": "GHSA-2ggp-cmvm-f62f",
+   "cwe": "77",
+   "stratum": "B",
+   "note": "Django form / DRF input_urls -> fetcher picked by URL prefix -> f-string skopeo command -> run_command (shell)",
+   "sources": [
+    {
+     "file": "scanpipe/forms.py",
+     "lines": [
+      77,
+      77
+     ]
+    },
+    {
+     "file": "scanpipe/api/views.py",
+     "lines": [
+      265,
+      265
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "scanpipe/pipes/fetch.py",
+     "lines": [
+      217,
+      217
+     ]
+    },
+    {
+     "file": "scanpipe/pipes/__init__.py",
+     "lines": [
+      276,
+      276
+     ],
+     "shared": true
+    },
+    {
+     "file": "scanpipe/pipes/__init__.py",
+     "lines": [
+      279,
+      281
+     ],
+     "shared": true
+    }
+   ]
+  },
+  {
+   "id": "consoleme-git-checkout",
+   "project": "consoleme",
+   "advisory": "GHSA-3783-62vc-jr7x",
+   "cwe": "77",
+   "stratum": "B",
+   "note": "Tornado body -> pydantic RequestCreationModel -> resource_identifier as a GitPython checkout argument",
+   "sources": [
+    {
+     "file": "consoleme/handlers/v2/requests.py",
+     "lines": [
+      253,
+      253
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "consoleme/lib/templated_resources/requests.py",
+     "lines": [
+      81,
+      83
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dbgpt-chart-sql",
+   "project": "dbgpt-sql",
+   "advisory": "GHSA-7gj6-22m4-qfhx",
+   "cwe": "89",
+   "stratum": "B",
+   "note": "FastAPI Body dict sql -> connector.query_ex(sql)",
+   "sources": [
+    {
+     "file": "dbgpt/app/openapi/api_v1/editor/api_editor_v1.py",
+     "lines": [
+      220,
+      223
+     ]
+    }
+   ],
+   "sinks": [
+    {
+     "file": "dbgpt/app/openapi/api_v1/editor/api_editor_v1.py",
+     "lines": [
+      230,
+      230
+     ]
+    }
+   ]
+  }
+ ]
+}
