@@ -26,6 +26,9 @@ REQUEST_ATTRS = {
     "get_json", "get_data", "view_args", "query_string", "stream",
     "GET", "POST", "COOKIES", "FILES", "META", "body",
     "query_params", "path_params",
+    # Phase 3 D7, PR-16: bottle (forms, query, params), aiohttp (query, match_info: the URL's path parameters),
+    # Pyramid/WebOb and CherryPy (params).
+    "forms", "query", "params", "match_info",
 }
 # FastAPI route parameters (phase 3 D6c). FastAPI validates and converts each parameter to its annotated type
 # before the view runs (a request that does not convert gets a 422), so a parameter typed with one of these
@@ -65,6 +68,11 @@ ENUM_BASES = frozenset({"Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"})
 SOURCE_CALLS = {"input", "raw_input"}
 SOURCE_ATTRS = {"sys.argv", "sys.stdin"}
 ROUTE_DECORATORS = {"route", "get", "post", "put", "patch", "delete", "api_route", "websocket"}
+# Decorators written as plain functions that make a route (phase 3 D7, PR-16): bottle's module-level
+# ``@route('/x/<name>')`` and CherryPy's ``@cherrypy.expose``, whose method parameters are the query and form
+# fields and the URL's path segments.
+ROUTE_FUNCTIONS = frozenset({"bottle.route", "bottle.get", "bottle.post", "bottle.put", "bottle.patch",
+                             "bottle.delete", "cherrypy.expose"})
 # gRPC: a method of a class derived from a generated ``*Servicer`` base, with the generated signature
 # ``(self, request, context)``, is called by the gRPC server with a message from the network. The second
 # parameter (``request`` or ``request_iterator`` for streaming calls) is request data.
