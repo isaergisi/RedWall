@@ -122,6 +122,10 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     `with`/`async with` içinde, zincirde, `self._client` niteliğinde (sınıfta her atama istemci kuruyorsa) ve
     tipli parametrede tanınıyor. Sabit `base_url`'li istemciye verilen `"/items/" + q` SSRF sayılmıyor, tam URL
     sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor.
+  - *SQLAlchemy bağlı parametreleri (Faz 3 D7):* `Tool.team_id.in_(x)`, `Tool.name.ilike(f"%{q}%")`, `between()`,
+    `is_()`, `func.lower(q)`, `literal(q)` ve `bindparam("n", q)` değeri SQL metnine yazmıyor, ayrı parametre olarak
+    gönderiyor; bu değer SQL için temiz, diğer sink'ler için girdi olarak kalıyor. `text()`, `literal_column()`,
+    sorgu metni ve istekten kurulan SQL metni üzerinde çağrılan operatör (`literal_column(q).in_(x)`) bulgu.
 - **js2py ve koşullu çağrılar (Faz 3 D6):** `js2py.eval_js` ve `js2py.eval_js6` kod çalıştırma sink'i; js2py
   betiğin Python modüllerini içe aktarmasına izin veriyor. `(a if koşul else b)(x)` gibi adı olmayan bir çağrıda
   koşulun izin verdiği her dal çağrılan fonksiyon olarak kontrol ediliyor.

@@ -168,6 +168,20 @@ NON_PROPAGATING_PREFIXES = ("requests.", "httpx.", "urllib.request.", "hashlib."
 # --------------------------------------------------------------------------
 
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "extra"}
+# SQLAlchemy column operators (phase 3 D7): ``Tool.team_id.in_(teams)`` or ``Tool.name.ilike(f"%{q}%")`` make a
+# statement where the value is a bound parameter, sent apart from the SQL text. Request data passed here cannot
+# change the query. ``text()``, ``literal_column()`` and query strings stay SQL text. (``contains``, ``match`` and
+# ``startswith`` are left out: they are also ``str``/``re`` methods.)
+SQL_BOUND_METHODS = frozenset({
+    "in_", "not_in", "notin_", "like", "ilike", "notlike", "notilike", "not_like", "not_ilike", "between",
+    "is_", "is_not", "isnot", "is_distinct_from", "isnot_distinct_from", "icontains", "istartswith", "iendswith",
+    "regexp_match", "any_", "all_",
+})
+# SQLAlchemy functions whose arguments are bound parameters: ``func.lower(q)``, ``literal(q)``, ``bindparam("q", q)``.
+SQL_BOUND_FUNCS = frozenset({"sqlalchemy.literal", "sqlalchemy.bindparam", "sqlalchemy.sql.literal",
+                             "sqlalchemy.sql.bindparam", "sqlalchemy.sql.expression.literal",
+                             "sqlalchemy.sql.expression.bindparam"})
+SQL_BOUND_PREFIXES = ("sqlalchemy.func.", "sqlalchemy.sql.func.", "sqlalchemy.sql.functions.func.")
 
 # ORM reads (phase 3 D6d). ``Model.objects.filter(name=x).first()`` or ``Model.query.filter_by(id=x).first()``
 # uses the request value to choose which row to read; the row's fields come from the database, not from the

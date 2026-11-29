@@ -1806,11 +1806,15 @@ class _ModuleAnalyzer:
                                           and self._is_module_ref(node.func, scope)):
             return _UNKNOWN
 
+        if name in kb.SQL_BOUND_FUNCS or name.startswith(kb.SQL_BOUND_PREFIXES):
+            return self._sql_bound(node, name.rsplit(".", 1)[-1], arg_flows)
         if isinstance(node.func, ast.Attribute):
             receiver = self.flow(node.func.value, scope)
             rv = _value(receiver)
             if method in kb.HTTP_CLIENT_METHODS and receiver.tags & {_HTTP_CLIENT, _HTTP_CLIENT_BASE}:
                 return _UNKNOWN  # a response, like requests.get(...)
+            if method in kb.SQL_BOUND_METHODS:
+                return self._sql_bound(node, method, arg_flows, receiver)
             # Constant folding of pure str methods.
             if method in kb.FOLDABLE_STR_METHODS and isinstance(rv, (str, bytes)):
                 vals = [_value(a) for a in args]
@@ -1858,6 +1862,22 @@ class _ModuleAnalyzer:
             j = _join(tainted)
             return replace(j, elems=None, keys=None, value=NOVALUE, tags=frozenset())
         return _UNKNOWN
+
+    def _sql_bound(self, node: ast.Call, what: str, flows: List[Flow], column: Optional[Flow] = None) -> Flow:
+        """A SQLAlchemy expression whose values are bound parameters (``col.in_(x)``, ``func.lower(x)``): request
+        data stays request data, but cannot change the SQL text. The column the operator is called on is SQL text
+        and keeps its flow: ``literal_column(q).in_(x)`` is still built from request data."""
+        tainted = [f for f in flows if f.level == TAINTED]
+        parts = []
+        if tainted:
+            j = _join(tainted)
+            parts.append(replace(j, elems=None, keys=None, value=NOVALUE, tags=frozenset(),
+                                 safe_for=j.safe_for | {"sqli"},
+                                 steps=j.steps + (self._step(node.lineno, f"bound as a SQL parameter by `{what}()`",
+                                                             "sanitizer"),)))  # type: ignore[attr-defined]
+        if column is not None and column.level == TAINTED:
+            parts.append(replace(column, elems=None, keys=None, value=NOVALUE, tags=frozenset()))
+        return _join(parts) if parts else _UNKNOWN
 
     def _container_read(self, recv: Flow, method: str, args: List[Flow], node: ast.Call) -> Flow:
         if recv.keys is not None:
