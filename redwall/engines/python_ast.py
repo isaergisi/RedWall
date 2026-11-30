@@ -3050,7 +3050,7 @@ class _ModuleAnalyzer:
             return project_check
         pol = self._polarity(test)
         if pol is None:
-            return good, bad
+            return self._compound_effects(test, scope)
         polarity, kinds = pol
         names = self._guarded_names(test, scope, skip=_field_checked(test))
         if not names or not kinds:
@@ -3059,6 +3059,29 @@ class _ModuleAnalyzer:
         for n in names:
             target[n] = set(kinds)
         return good, bad
+
+    def _compound_effects(self, test: ast.expr, scope: Scope) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+        """``a(x) and is_safe_url(x)`` where ``a`` is not a check (phase 3 D8, PR-31). The whole test is no longer
+        "not a check": when an ``and`` is true every part is true, so what each recognised part establishes on its
+        true side holds (union); the false side of an ``and`` only says that some part failed (intersection, empty
+        once a part is unknown). ``or`` is the mirror image. Parts are read with :meth:`_guard_effects`, so project
+        validators count inside a compound test too."""
+        if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            good, bad = self._guard_effects(test.operand, scope)
+            return bad, good
+        if not isinstance(test, ast.BoolOp):
+            return {}, {}
+        parts = [self._guard_effects(v, scope) for v in test.values]
+        sure = 0 if isinstance(test.op, ast.And) else 1  # side on which every part has that outcome
+        union: Dict[str, Set[str]] = {}
+        for p in parts:
+            for n, k in p[sure].items():
+                union.setdefault(n, set()).update(k)
+        common: Dict[str, Set[str]] = dict(parts[0][1 - sure])
+        for p in parts[1:]:
+            other = p[1 - sure]
+            common = {n: common[n] & other[n] for n in common if n in other and common[n] & other[n]}
+        return (union, common) if sure == 0 else (common, union)
 
     def _polarity(self, test: ast.expr) -> Optional[Tuple[bool, Set[str]]]:
         """(True, kinds): test true means the value passed validation; (False, kinds): true means rejected."""
