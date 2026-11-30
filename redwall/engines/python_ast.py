@@ -621,6 +621,12 @@ def _always_exits(body: Sequence[ast.stmt]) -> bool:
     return False
 
 
+def _ip_class_test(test: ast.expr) -> bool:
+    """Does the test read the class of an IP address (``ip.is_private``)? (PR-33)"""
+    return any(isinstance(n, ast.Attribute) and n.attr in kb.IP_CLASS_REJECT | kb.IP_CLASS_ACCEPT
+               for n in ast.walk(test))
+
+
 class Scope(dict):
     """Variable name -> Flow, with a memo of expression flows that is dropped on every write."""
 
@@ -850,6 +856,9 @@ class Summary:
     # Once a call returns normally, the parameter passed a check (it raises otherwise): ``_validate_url(url)``
     # (phase 3 D8, PR-32).
     ensures: Tuple[Tuple[str, FrozenSet[str]], ...] = ()
+    # A true result means the parameter was rejected (``_is_private_ip(host)``), a false one that it passed
+    # (phase 3 D8, PR-33).
+    rejects: Tuple[Tuple[str, FrozenSet[str]], ...] = ()
     walked: bool = False  # the v2 walk ran: param_sinks is complete
     # What the return value is safe for, per parameter that reaches it (PR-12): ``col.like(value)`` cleans ``value``
     # for SQL but not ``col``. None: ``safe_for`` holds for every parameter.
@@ -1327,14 +1336,15 @@ class _Project:
         base = self._summarise_returns(module, fn, params, walk[2] if walk else None)
         if walk is None:
             return base
-        sinks, validates, through, ensures = walk
+        sinks, validates, through, ensures, rejects = walk
         returns_from = frozenset().union(*(f.marks for f in through if f.level == TAINTED)) if through else frozenset()
         if base is None:
-            if not sinks and not validates and not ensures:
+            if not sinks and not validates and not ensures and not rejects:
                 return None
             base = Summary("default")  # no usable return summary: the call keeps the default behaviour
         param_safe = self._param_safe(module, fn, params, returns_from) if base.kind == "propagate" else None
-        return replace(base, param_sinks=sinks, validates=validates, ensures=ensures, walked=True,
+        return replace(base, param_sinks=sinks, validates=validates, ensures=ensures, rejects=rejects,
+                       walked=True,
                        returns_from=returns_from if base.kind == "propagate" else None, param_safe=param_safe)
 
     def _param_safe(self, module: "_Module", fn: Any, params: List[str],
@@ -1356,7 +1366,7 @@ class _Project:
 
     def _param_walk(self, module: "_Module", fn: Any, params: List[str]
                     ) -> Optional[Tuple[Tuple[ParamSink, ...], Tuple[Tuple[str, FrozenSet[str]], ...], List[Flow],
-                                        Tuple[Tuple[str, FrozenSet[str]], ...]]]:
+                                        Tuple[Tuple[str, FrozenSet[str]], ...], Tuple[Tuple[str, FrozenSet[str]], ...]]]:
         """Summary v2: walk the body once with every parameter marked, recording which parameters reach
         a sink inside (param_sinks), which reach the return value, and which a true result vouches for."""
         own = _own_nodes(fn)
@@ -1365,6 +1375,7 @@ class _Project:
         analyzer = _ModuleAnalyzer(module, self, quiet=True)
         analyzer.collector = {}
         analyzer.accepts = {}
+        analyzer.rejects = {}
         if any(isinstance(n, ast.Raise) or (isinstance(n, ast.Expr) and _always_exits([n])) for n in own):
             analyzer.ensures = {}  # only a function that can reject by raising is a raising validator
         analyzer.params = tuple(params)
@@ -1373,7 +1384,8 @@ class _Project:
         sinks = tuple(analyzer.collector.values())
         validates = tuple(sorted((p, frozenset(k)) for p, k in analyzer.accepts.items() if k))
         ensures = tuple(sorted((p, frozenset(k)) for p, k in (analyzer.ensures or {}).items() if k))
-        return sinks, validates, through, ensures
+        rejects = tuple(sorted((p, frozenset(k)) for p, k in (analyzer.rejects or {}).items() if k))
+        return sinks, validates, through, ensures, rejects
 
     def _summarise_returns(self, module: "_Module", fn: Any, params: List[str],
                            through: Optional[List[Flow]]) -> Optional[Summary]:
@@ -1495,6 +1507,8 @@ class _ModuleAnalyzer:
         self.collector: Optional[Dict[Tuple[str, str, Any], ParamSink]] = None
         self.accepts: Optional[Dict[str, Optional[Set[str]]]] = None
         self.ensures: Optional[Dict[str, Set[str]]] = None  # PR-32: what every normal exit established
+        self.rejects: Optional[Dict[str, Set[str]]] = None  # PR-33: what every ``return False`` established
+        self._dns_vars: Set[str] = set()  # names bound to a getaddrinfo() result (PR-33)
         self.params: Tuple[str, ...] = ()
         self.markers: Dict[str, Flow] = {}  # the parameter's own value: reaching a sink as is = a thin wrapper
 
@@ -2815,6 +2829,8 @@ class _ModuleAnalyzer:
             origin = frozenset(_names_in(stmt.value))
             if self._normalised(stmt.value):
                 self._normalised_vars.update(t.id for t in stmt.targets if isinstance(t, ast.Name))
+            if self._resolves_dns(stmt.value):
+                self._dns_vars.update(t.id for t in stmt.targets if isinstance(t, ast.Name))
             for t in stmt.targets:
                 if isinstance(t, ast.Subscript):
                     self._check_session_store(t, value, scope)
@@ -2933,7 +2949,11 @@ class _ModuleAnalyzer:
             for attempt in range(2):
                 ended = self._walk_body(stmt.body, body_scope)
                 ends = ([] if ended else [body_scope]) + frame.continues
-                merged = _join_scopes([before] + ends) if ends else Scope(before)
+                # A loop over a getaddrinfo() result runs at least once (PR-33): checks made on every address
+                # hold after it.
+                at_least_once = for_target and ends and self._resolves_dns(stmt.iter)
+                merged = (_join_scopes(ends) if at_least_once else _join_scopes([before] + ends)) if ends \
+                    else Scope(before)
                 frame.continues = []
                 if attempt == 1 or not _riskier(merged, start):
                     break
@@ -3036,10 +3056,27 @@ class _ModuleAnalyzer:
             now = set(f.safe_for) if f is not None and f.level == TAINTED else set()
             self.ensures[p] = now if p not in self.ensures else self.ensures[p] & now
 
+    def _note_rejecting_return(self, value: Optional[ast.expr], scope: Scope) -> None:
+        """Inverted validators (PR-33): ``return True`` means rejected; at each ``return False`` what the checks
+        established. Any other return value makes the function no yes/no check."""
+        assert self.rejects is not None
+        if isinstance(value, ast.Constant) and value.value is True:
+            return
+        if isinstance(value, ast.Constant) and value.value is False:
+            vouched = {p: set(scope[p].safe_for) for p in self.params
+                       if p in scope and scope[p].level == TAINTED and scope[p].safe_for}
+        else:
+            vouched = {}
+        for p in self.params:
+            now = vouched.get(p, set())
+            self.rejects[p] = now if p not in self.rejects else self.rejects[p] & now
+
     def _note_accepting_return(self, value: Optional[ast.expr], scope: Scope) -> None:
         """Validator summaries: for each return that can mean "accepted", which kinds each parameter is
         known to be safe for there. A parameter is a validated one if every accepting return vouches."""
         assert self.accepts is not None
+        if self.rejects is not None:
+            self._note_rejecting_return(value, scope)
         if value is None or (isinstance(value, ast.Constant) and not value.value):
             return  # `return False` / `return None` / bare return: the rejecting side
         if isinstance(value, ast.Constant):
@@ -3071,11 +3108,13 @@ class _ModuleAnalyzer:
             return None
         module, fn = target.defs[0]
         summary = self.project.summary(module, fn)
-        if summary is None or not summary.validates:
+        if summary is None or not (summary.validates or summary.rejects):
             return None
+        if not summary.validates:
+            negated = not negated  # ``if _is_private_ip(h): raise``: true means rejected
         args = self._param_args(test, fn, target.bound)
         cleared: Dict[str, Set[str]] = {}
-        for param, kinds in summary.validates:
+        for param, kinds in summary.validates or summary.rejects:
             expr = args.get(param)
             if expr is None:
                 continue
@@ -3096,7 +3135,8 @@ class _ModuleAnalyzer:
         if pol is None:
             return self._compound_effects(test, scope)
         polarity, kinds = pol
-        names = self._guarded_names(test, scope, skip=_field_checked(test))
+        depth = 8 if _ip_class_test(test) else 3  # ip <- ip_address(a) <- a <- info <- getaddrinfo(host) <- host ...
+        names = self._guarded_names(test, scope, skip=_field_checked(test), depth=depth)
         if not names or not kinds:
             return good, bad
         target = good if polarity else bad
@@ -3171,6 +3211,8 @@ class _ModuleAnalyzer:
                 kinds = _URL_PART_KINDS.get(_url_part(right if lconst else left), {kb.ALL})
                 return isinstance(op, (ast.Eq, ast.Is)), set(kinds)
             return None
+        if isinstance(test, ast.Attribute) and test.attr in kb.IP_CLASS_REJECT | kb.IP_CLASS_ACCEPT:
+            return test.attr in kb.IP_CLASS_ACCEPT, {"ssrf"}  # PR-33: the class of a resolved address
         if isinstance(test, ast.Call):
             last = test.func.attr if isinstance(test.func, ast.Attribute) else (_dotted(test.func) or "")
             if last in ("startswith", "is_relative_to", "commonpath"):
@@ -3230,6 +3272,14 @@ class _ModuleAnalyzer:
         quote = next(iter(common))[-1]
         return {"codeinj", "cmdi"} if quote == "'" else {"codeinj"}
 
+    def _resolves_dns(self, node: ast.expr) -> bool:
+        """``socket.getaddrinfo(host, ...)`` or a name bound to its result in this function."""
+        if isinstance(node, ast.Await):
+            node = node.value
+        if isinstance(node, ast.Name):
+            return node.id in self._dns_vars
+        return isinstance(node, ast.Call) and (self.resolve(node.func) or "") in kb.DNS_RESOLVERS
+
     def _normalised(self, node: ast.expr) -> bool:
         """Was the checked path made absolute and resolved (no ``..`` left)?"""
         for n in _calls_postorder(node):
@@ -3248,13 +3298,14 @@ class _ModuleAnalyzer:
             return True  # ALLOWED_HOSTS style constant
         return False
 
-    def _guarded_names(self, test: ast.expr, scope: Scope, skip: FrozenSet[str] = frozenset()) -> Set[str]:
+    def _guarded_names(self, test: ast.expr, scope: Scope, skip: FrozenSet[str] = frozenset(),
+                       depth: int = 3) -> Set[str]:
         names: Set[str] = set()
         for n in _names_in(test):
             if n in scope and n not in skip:
                 names.add(n)
         frontier = set(names)
-        for _ in range(3):  # values the checked variable was computed from
+        for _ in range(depth):  # values the checked variable was computed from
             nxt: Set[str] = set()
             for n in frontier:
                 if n in scope:

@@ -331,6 +331,15 @@ SSRF_LIBRARY_SENDERS = frozenset({"get", "post", "put", "patch", "delete", "head
                                   "Request"})
 
 
+# SSRF guards on the address a host name resolves to (phase 3 D8, PR-33). ``ipaddress.ip_address(a).is_private``
+# true means the request would reach an internal address: the check rejects it. ``is_global`` is the opposite.
+IP_CLASS_REJECT = frozenset({"is_private", "is_loopback", "is_link_local", "is_reserved", "is_multicast",
+                             "is_unspecified", "is_site_local"})
+IP_CLASS_ACCEPT = frozenset({"is_global"})
+# getaddrinfo() returns at least one address or raises: a loop over its result runs at least once.
+DNS_RESOLVERS = frozenset({"socket.getaddrinfo", "socket.gethostbyname_ex"})
+
+
 def is_ssrf_library_call(name: str) -> bool:
     """A module-level call of an HTTP library that sends a request to its URL argument."""
     if name.startswith(("requests.", "httpx.")):
