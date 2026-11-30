@@ -109,6 +109,11 @@ def _assign_fingerprints(findings: List[Finding]) -> None:
         counters[key] += 1
 
 
+
+def _variant_rank(f: Finding) -> Tuple[int, bool, int]:
+    """Which of two findings for the same rule and line to keep (higher wins)."""
+    return f.confidence.rank, bool(f.trace), -len(f.trace)
+
 def scan(root: Path, targets: Optional[Iterable[Path]] = None, options: Optional[ScanOptions] = None) -> ScanResult:
     started = time.monotonic()
     options = options or ScanOptions()
@@ -152,8 +157,9 @@ def scan(root: Path, targets: Optional[Iterable[Path]] = None, options: Optional
         key = (f.rule_id, f.path, f.line)
         prev = unique.get(key)
         if prev is not None:
-            # Keep the most confident variant (it usually carries a trace).
-            if (f.confidence.rank, len(f.trace)) > (prev.confidence.rank, len(prev.trace)):
+            # Keep the most confident variant, one with a trace, and of those the most direct trace: the same sink
+            # reached from two entry points is explained by the shorter path (phase 3 D7, PR-29).
+            if _variant_rank(f) > _variant_rank(prev):
                 unique[key] = f
             continue
         unique[key] = f
