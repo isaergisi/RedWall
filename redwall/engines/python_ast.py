@@ -933,6 +933,7 @@ _REQUEST_OBJECT = "request-object"  # Flow tag: a framework request object (its 
 _HTTP_SERVER_HANDLER = "http-server-handler"  # Flow tag: ``self`` of an http.server request handler (PR-20)
 _TORNADO_HANDLER = "tornado-handler"  # Flow tag: ``self`` of a Tornado RequestHandler (PR-20)
 _DRF_SERIALIZER = "drf-serializer"  # Flow tag: ``self`` of a Django REST framework serializer (PR-25)
+_INPUT_HOLDERS = frozenset({_REQUEST_OBJECT, _HTTP_SERVER_HANDLER, _TORNADO_HANDLER, _DRF_SERIALIZER})
 
 
 def _own_nodes(fn: ast.AST) -> List[ast.AST]:
@@ -3305,16 +3306,22 @@ class _ModuleAnalyzer:
 
     def _guarded_names(self, test: ast.expr, scope: Scope, skip: FrozenSet[str] = frozenset(),
                        depth: int = 3) -> Set[str]:
+        # A framework request object (Django's ``request`` parameter, ``self`` of a handler) holds every input:
+        # a check on one value read from it (``kind == "x"``, ``kind = request.GET["kind"]``) does not vouch for
+        # the object, nor for the other values read from it (PR-31). Such an object is not itself user input
+        # (its fields are), so the walk back through origins stops at values that are not.
+        holders = {n for n, f in scope.items() if f.tags & _INPUT_HOLDERS}
         names: Set[str] = set()
         for n in _names_in(test):
-            if n in scope and n not in skip:
+            if n in scope and n not in skip and n not in holders:
                 names.add(n)
         frontier = set(names)
         for _ in range(depth):  # values the checked variable was computed from
             nxt: Set[str] = set()
             for n in frontier:
                 if n in scope:
-                    nxt |= {o for o in scope[n].origin if o in scope}
+                    nxt |= {o for o in scope[n].origin
+                            if o in scope and o not in holders and scope[o].level == TAINTED}
             nxt -= names
             names |= nxt
             frontier = nxt
