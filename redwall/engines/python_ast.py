@@ -918,6 +918,7 @@ _CLS = "cls:"  # Flow tag prefix: the value is an instance of this project class
 _REQUEST_OBJECT = "request-object"  # Flow tag: a framework request object (its REQUEST_ATTRS fields are input)
 _HTTP_SERVER_HANDLER = "http-server-handler"  # Flow tag: ``self`` of an http.server request handler (PR-20)
 _TORNADO_HANDLER = "tornado-handler"  # Flow tag: ``self`` of a Tornado RequestHandler (PR-20)
+_DRF_SERIALIZER = "drf-serializer"  # Flow tag: ``self`` of a Django REST framework serializer (PR-25)
 
 
 def _own_nodes(fn: ast.AST) -> List[ast.AST]:
@@ -1126,7 +1127,8 @@ class _Project:
 
     def handler_tag(self, cls: str) -> Optional[str]:
         """The flow tag of ``self`` in a request handler class: derived (directly or through project classes)
-        from an ``http.server`` handler or a Tornado ``RequestHandler`` (phase 3 D7, PR-20)."""
+        from an ``http.server`` handler or a Tornado ``RequestHandler`` (phase 3 D7, PR-20), or a DRF serializer
+        (PR-25; also written with a type argument, ``ModelSerializer[Ticket]``)."""
         if cls not in self._handler_tags:
             tag = None
             for c in self.mro(cls):
@@ -1135,13 +1137,15 @@ class _Project:
                     continue
                 module, node = hit
                 for b in node.bases:
-                    dotted = _dotted(b) or ""
+                    dotted = _dotted(b.value if isinstance(b, ast.Subscript) else b) or ""
                     head, _, rest = dotted.partition(".")
                     full = module.aliases.get(head, head) + (f".{rest}" if rest else "")
                     if full in kb.HTTP_SERVER_HANDLER_BASES:
                         tag = _HTTP_SERVER_HANDLER
                     elif full in kb.TORNADO_HANDLER_BASES:
                         tag = _TORNADO_HANDLER
+                    elif full in kb.DRF_SERIALIZER_BASES:
+                        tag = _DRF_SERIALIZER
                 if tag:
                     break
             self._handler_tags[cls] = tag
@@ -1563,6 +1567,8 @@ class _ModuleAnalyzer:
                 return f"self.{target.attr}()"
             if not call and target.attr in kb.TORNADO_HANDLER_ATTRS:
                 return f"self.{target.attr}"
+        if _DRF_SERIALIZER in base.tags and not call and target.attr in kb.DRF_SERIALIZER_ATTRS:
+            return f"self.{target.attr}"
         return None
 
     def flow(self, node: Optional[ast.expr], scope: Scope) -> Flow:
@@ -2362,6 +2368,12 @@ class _ModuleAnalyzer:
         tornado = bool(self.frames and self.frames[-1] == "class" and self.class_stack
                        and getattr(fn, "name", "") in kb.TORNADO_VERBS
                        and self.project.handler_tag(self.class_stack[-1]) == _TORNADO_HANDLER)
+        # DRF passes the request's data to the last parameter of a serializer's data hooks (PR-25).
+        drf_data = None
+        if self.frames and self.frames[-1] == "class" and self.class_stack and len(positional) >= 2 \
+                and (getattr(fn, "name", "") in kb.DRF_DATA_HOOKS or getattr(fn, "name", "").startswith("validate_")) \
+                and self.project.handler_tag(self.class_stack[-1]) == _DRF_SERIALIZER:
+            drf_data = positional[-1].arg
         fastapi = is_route and self.module.imports("fastapi")
         defaults: Dict[str, ast.expr] = dict(zip([a.arg for a in positional[len(positional) - len(args.defaults):]],
                                                  args.defaults))
@@ -2372,6 +2384,9 @@ class _ModuleAnalyzer:
             known = self._fastapi_param(a.annotation, defaults.get(a.arg)) if fastapi else None
             if a.arg == grpc:
                 scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"user input enters via the gRPC request `{a.arg}`", "source",  # type: ignore[attr-defined]
+                                                          function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
+            elif a.arg == drf_data:
+                scope[a.arg] = Flow(TAINTED, (self._step(fn.lineno, f"user input enters via `{a.arg}` of a DRF serializer", "source",  # type: ignore[attr-defined]
                                                           function=".".join(self.func_stack + [fn.name])),))  # type: ignore[attr-defined]
             elif is_route and a.arg in typed:
                 scope[a.arg] = _CONST
