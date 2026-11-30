@@ -89,6 +89,18 @@ TORNADO_ARGUMENT_METHODS = frozenset({
 TORNADO_HANDLER_ATTRS = frozenset({"path_args", "path_kwargs"})
 TORNADO_VERBS = frozenset({"get", "post", "put", "patch", "delete", "head", "options"})
 
+# Django REST framework serializers (phase 3 D7, PR-25): DRF calls ``create(validated_data)``,
+# ``update(instance, validated_data)``, ``validate(attrs)``, ``validate_<field>(value)`` and
+# ``to_internal_value(data)`` with the request's data (checked for type, still the client's text), and
+# ``self.initial_data`` / ``self.validated_data`` hold it.
+DRF_SERIALIZER_BASES = frozenset({
+    "rest_framework.serializers.Serializer", "rest_framework.serializers.ModelSerializer",
+    "rest_framework.serializers.HyperlinkedModelSerializer", "rest_framework.serializers.ListSerializer",
+    "rest_framework.serializers.BaseSerializer",
+})
+DRF_DATA_HOOKS = frozenset({"create", "update", "validate", "to_internal_value"})
+DRF_SERIALIZER_ATTRS = frozenset({"initial_data", "validated_data"})
+
 # gRPC: a method of a class derived from a generated ``*Servicer`` base, with the generated signature
 # ``(self, request, context)``, is called by the gRPC server with a message from the network. The second
 # parameter (``request`` or ``request_iterator`` for streaming calls) is request data.
