@@ -113,7 +113,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     Dönüş değerinin neye karşı temiz olduğu parametre başına tutulur (PR-12): `column.like(value)` döndüren yardımcı
     yalnızca `value` için SQL'de temizdir, `"ls " + shlex.quote(path) + " " + flags` yalnızca `path` için kabukta.
     Modül düzeyinde kurulup başka modüllerde içe aktarılan bir nesnenin (`calibre_db = db.CalibreDB()`,
-    `from . import calibre_db`) metotları o sınıfın metotları olarak izleniyor (PR-17).
+    `from . import calibre_db`) metotları o sınıfın metotları olarak izleniyor (PR-17). Modülde tanımlı bir
+    fonksiyon bir kütüphane fonksiyonuyla aynı adı taşıyorsa (`def send_file(buffer, name, mime)`), çağrısı
+    kütüphanenin sink'i değil, kendi özetiyle değerlendiriliyor (PR-27).
   - *FastAPI parametre tipleri (Faz 3 D6c):* FastAPI rota parametresini görünüm çalışmadan önce tipine çeviriyor.
     `int`, `UUID`, `datetime`, `Literal`, `Enum` (ve bunların `Optional`/liste/`Annotated` hâli) tipli parametre
     metin taşıyamadığı için kirli sayılmıyor. `Request` nesnesinin yalnızca sorgu, başlık, çerez ve gövde alanları
