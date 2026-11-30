@@ -143,7 +143,7 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
     tipli parametrede tanınıyor. Sabit `base_url`'li istemciye verilen `"/items/" + q` SSRF sayılmıyor, tam URL
     sayılıyor. `requests.request(method, url)` URL olarak ikinci argümana bakıyor. MCP SDK istemcileri
     (`sse_client(url)`, `streamablehttp_client(url)`) SSRF, `StdioServerParameters(command, args)` komut sink'i
-    (PR-23).
+    (PR-23). İstemcinin metodu adla seçilse de (`getattr(self._client, method)(url)`) istek sayılıyor (PR-26).
   - *SQLAlchemy bağlı parametreleri (Faz 3 D7):* `Tool.team_id.in_(x)`, `Tool.name.ilike(f"%{q}%")`, `between()`,
     `is_()`, `contains()`, `func.lower(q)`, `literal(q)` ve `bindparam("n", q)` değeri SQL metnine yazmıyor, ayrı parametre olarak
     gönderiyor; bu değer SQL için temiz, diğer sink'ler için girdi olarak kalıyor. `text()`, `literal_column()`,

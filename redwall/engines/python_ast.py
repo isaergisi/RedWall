@@ -3582,6 +3582,23 @@ class _ModuleAnalyzer:
                                  f"`.{method}()` is called on a path built from user input.")
                     return
 
+        if isinstance(call.func, ast.Call) and isinstance(call.func.func, ast.Name) and call.func.func.id == "getattr" \
+                and "getattr" not in scope and len(call.func.args) >= 2:
+            # ``getattr(self._client, method)(url)``: a request method of an HTTP client picked by name (phase 3
+            # D7, PR-26). A name not known here is taken as get/post/...: the URL comes first.
+            recv = self.flow(call.func.args[0], scope)
+            client = recv.tags & {_HTTP_CLIENT, _HTTP_CLIENT_BASE}
+            meth = _value(self.flow(call.func.args[1], scope))
+            if client and (not isinstance(meth, str) or meth in kb.HTTP_CLIENT_METHODS):
+                url = self.flow(_arg(call, kb.HTTP_CLIENT_METHODS.get(meth, 0) if isinstance(meth, str) else 0, "url"),
+                                scope)
+                if not (_HTTP_CLIENT_BASE in client and _relative_path(url)):
+                    f = url.for_kind("ssrf")
+                    if f.level == TAINTED:
+                        label = f".{meth}()" if isinstance(meth, str) else "getattr(client, ...)()"
+                        self._report("RW-PY-SSRF", call, f, label,
+                                     f"URL passed to `{label}` of an HTTP client comes from user input.")
+                return
         if method in kb.HTTP_CLIENT_METHODS and isinstance(call.func, ast.Attribute) \
                 and not self._is_module_ref(call.func, scope):
             recv = self.flow(call.func.value, scope)
