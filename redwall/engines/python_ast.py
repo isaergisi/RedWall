@@ -3457,6 +3457,11 @@ class _ModuleAnalyzer:
         method = call.func.attr if isinstance(call.func, ast.Attribute) else ""
         first = _arg(call, 0)
         short = name or method or "call"
+        if isinstance(call.func, ast.Name) and call.func.id not in self.aliases and call.func.id not in scope \
+                and f"{self.module.qualname}.{call.func.id}" in self.project.functions:
+            # ``send_file(output, name, mime)`` defined in this module: what happens to its arguments is in its
+            # summary (checked above), not in the library function with the same bare name (phase 3 D7, PR-27).
+            name = ""
         if own:
             # `self.execute(x)` that resolves to the project's own `execute`: what happens to `x` is in
             # that method's summary (checked above), not the library method of the same name.
