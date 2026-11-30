@@ -231,6 +231,8 @@ ORM_READ_METHODS = frozenset({
     "select_related", "prefetch_related", "annotate", "limit", "offset", "where", "scalar", "scalars",
     "count", "exists", "latest", "earliest", "in_bulk", "iterator", "using", "with_entities", "options",
     "group_by", "having", "paginate", "join", "outerjoin", "execute_options", "exec",
+    # Django's async query methods (phase 3 D7, PR-28).
+    "aget", "afirst", "alast", "acount", "aexists", "aearliest", "alatest", "ain_bulk", "aaggregate", "acontains",
 })
 # Library helpers that read one row by a key.
 ORM_READ_FUNCS = frozenset({"django.shortcuts.get_object_or_404", "django.shortcuts.get_list_or_404"})

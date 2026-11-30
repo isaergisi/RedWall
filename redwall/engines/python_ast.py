@@ -330,6 +330,8 @@ def _fixed_origin(f: Flow) -> bool:
 _RELATIVE = "relative-path"  # safe_for mark: the string starts with a fixed path ("/items/"), no host (not a sink kind)
 _HTTP_CLIENT = "http-client"  # Flow tag: an HTTP client object (requests.Session, httpx.Client, ...)
 _HTTP_CLIENT_BASE = "http-client-base"  # Flow tag: an HTTP client created with a fixed ``base_url``
+_ORM = "orm"  # Flow tag: an ORM query or rows read with it (phase 3 D7, PR-28)
+_ORM_ROWS = Flow(UNKNOWN, tags=frozenset({_ORM}))
 
 
 def _relative_path(f: Flow) -> bool:
@@ -1939,7 +1941,12 @@ class _ModuleAnalyzer:
 
         # ORM reads: the request value picks the row, the row comes from the database (phase 3 D6d).
         if name in kb.ORM_READ_FUNCS or (method in kb.ORM_READ_METHODS and self._orm_query(node.func.value, scope)):  # type: ignore[attr-defined]
-            return _UNKNOWN
+            return _ORM_ROWS
+        if method in ("get", "query") and isinstance(node.func, ast.Attribute) and node.args \
+                and not self._is_module_ref(node.func, scope) and self._model_class(node.args[0]):
+            # ``db.get(File, file_id)``, ``db.query(File)``: a database session under any name, given a model class
+            # of the project (phase 3 D7, PR-28).
+            return _ORM_ROWS
 
         # Instances of project classes carry their class (method calls on them resolve).
         cls = self._class_named(name)
@@ -2004,16 +2011,24 @@ class _ModuleAnalyzer:
                 func = node.func
                 if not isinstance(func, ast.Attribute):
                     return False
-                if func.attr == "query" and (_dotted(func.value) or "").rsplit(".", 1)[-1].endswith("session"):
-                    return True  # session.query(Model)...
+                if func.attr == "query" and ((_dotted(func.value) or "").rsplit(".", 1)[-1].endswith("session")
+                                             or (node.args and self._model_class(node.args[0]))):
+                    return True  # session.query(Model)..., db.query(Model)...
                 if func.attr not in kb.ORM_READ_METHODS:
                     return False
                 node = func.value
             elif isinstance(node, ast.Name):
-                return node is recv and node.id.lower().endswith("session")  # session.get(Model, pk)
+                if node is recv and node.id.lower().endswith("session"):
+                    return True  # session.get(Model, pk)
+                # ``query = Model.objects.filter(user=u)`` earlier, then ``query.filter(id=pk).afirst()``
+                return _ORM in self.flow(node, scope).tags
             else:
                 return False
         return False
+
+    def _model_class(self, node: ast.expr) -> bool:
+        """``File`` in ``db.get(File, pk)``: a name that resolves to a class of the project."""
+        return isinstance(node, (ast.Name, ast.Attribute)) and self._class_named(self.resolve(node) or "") is not None
 
     def _default_call_flow(self, node: ast.Call, name: str, method: str, args: List[Flow], arg_flows: List[Flow],
                            scope: Scope) -> Flow:
