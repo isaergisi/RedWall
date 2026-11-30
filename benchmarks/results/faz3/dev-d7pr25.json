@@ -1,0 +1,1411 @@
+{
+ "manifest": "benchmarks/realworld/cves.json",
+ "sealed": false,
+ "seal_ok": null,
+ "projects": {
+  "gerapy": {
+   "d7pr24": {
+    "findings": 13,
+    "seconds": 1.0,
+    "fixed_findings": 10,
+    "by_priority": {
+     "P1": 10,
+     "P2": 2,
+     "P3": 1,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 13,
+     "items": 13,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 10,
+      "P2": 2,
+      "P3": 1,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 50/53",
+      "files": 56
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 13,
+    "seconds": 0.5,
+    "fixed_findings": 10,
+    "by_priority": {
+     "P1": 10,
+     "P2": 2,
+     "P3": 1,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 13,
+     "items": 13,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 10,
+      "P2": 2,
+      "P3": 1,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 50/53",
+      "files": 56
+     }
+    ]
+   }
+  },
+  "pgadmin": {
+   "d7pr24": {
+    "findings": 566,
+    "seconds": 9.6,
+    "fixed_findings": 565,
+    "by_priority": {
+     "P1": 11,
+     "P2": 18,
+     "P3": 39,
+     "P4": 498
+    },
+    "grouping": {
+     "findings": 566,
+     "items": 565,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 10,
+      "P2": 18,
+      "P3": 39,
+      "P4": 498
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 3106/3106, 4 import cycles",
+      "files": 857
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 566,
+    "seconds": 10.6,
+    "fixed_findings": 565,
+    "by_priority": {
+     "P1": 11,
+     "P2": 18,
+     "P3": 39,
+     "P4": 498
+    },
+    "grouping": {
+     "findings": 566,
+     "items": 565,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 10,
+      "P2": 18,
+      "P3": 39,
+      "P4": 498
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 3106/3106, 4 import cycles",
+      "files": 857
+     }
+    ]
+   }
+  },
+  "pyload": {
+   "d7pr24": {
+    "findings": 41,
+    "seconds": 5.6,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 4,
+     "P2": 9,
+     "P3": 6,
+     "P4": 22
+    },
+    "grouping": {
+     "findings": 41,
+     "items": 37,
+     "groups": 3,
+     "grouped_findings": 7,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 7,
+      "P3": 4,
+      "P4": 22
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 888/888",
+      "files": 543
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 41,
+    "seconds": 5.7,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 4,
+     "P2": 9,
+     "P3": 6,
+     "P4": 22
+    },
+    "grouping": {
+     "findings": 41,
+     "items": 37,
+     "groups": 3,
+     "grouped_findings": 7,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 7,
+      "P3": 4,
+      "P4": 22
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 888/888",
+      "files": 543
+     }
+    ]
+   }
+  },
+  "calibreweb": {
+   "d7pr24": {
+    "findings": 45,
+    "seconds": 2.2,
+    "fixed_findings": 37,
+    "by_priority": {
+     "P1": 16,
+     "P2": 22,
+     "P3": 4,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 45,
+     "items": 42,
+     "groups": 2,
+     "grouped_findings": 5,
+     "items_by_priority": {
+      "P1": 16,
+      "P2": 21,
+      "P3": 2,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 237/237, 1 import cycle",
+      "files": 60
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 45,
+    "seconds": 2.2,
+    "fixed_findings": 37,
+    "by_priority": {
+     "P1": 16,
+     "P2": 22,
+     "P3": 4,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 45,
+     "items": 42,
+     "groups": 2,
+     "grouped_findings": 5,
+     "items_by_priority": {
+      "P1": 16,
+      "P2": 21,
+      "P3": 2,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 237/237, 1 import cycle",
+      "files": 60
+     }
+    ]
+   }
+  },
+  "openwebui": {
+   "d7pr24": {
+    "findings": 50,
+    "seconds": 1.3,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 30,
+     "P2": 8,
+     "P3": 0,
+     "P4": 12
+    },
+    "grouping": {
+     "findings": 50,
+     "items": 44,
+     "groups": 4,
+     "grouped_findings": 10,
+     "items_by_priority": {
+      "P1": 24,
+      "P2": 8,
+      "P3": 0,
+      "P4": 12
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 239/239",
+      "files": 84
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 50,
+    "seconds": 1.0,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 30,
+     "P2": 8,
+     "P3": 0,
+     "P4": 12
+    },
+    "grouping": {
+     "findings": 50,
+     "items": 44,
+     "groups": 4,
+     "grouped_findings": 10,
+     "items_by_priority": {
+      "P1": 24,
+      "P2": 8,
+      "P3": 0,
+      "P4": 12
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 239/239",
+      "files": 84
+     }
+    ]
+   }
+  },
+  "langflow": {
+   "d7pr24": {
+    "findings": 35,
+    "seconds": 4.8,
+    "fixed_findings": 34,
+    "by_priority": {
+     "P1": 5,
+     "P2": 9,
+     "P3": 20,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 35,
+     "items": 32,
+     "groups": 2,
+     "grouped_findings": 5,
+     "items_by_priority": {
+      "P1": 3,
+      "P2": 9,
+      "P3": 19,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2381/2430, 4 import cycles",
+      "files": 726
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 35,
+    "seconds": 4.8,
+    "fixed_findings": 34,
+    "by_priority": {
+     "P1": 5,
+     "P2": 9,
+     "P3": 20,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 35,
+     "items": 32,
+     "groups": 2,
+     "grouped_findings": 5,
+     "items_by_priority": {
+      "P1": 3,
+      "P2": 9,
+      "P3": 19,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2381/2430, 4 import cycles",
+      "files": 726
+     }
+    ]
+   }
+  },
+  "ray": {
+   "d7pr24": {
+    "findings": 36,
+    "seconds": 1.2,
+    "fixed_findings": 29,
+    "by_priority": {
+     "P1": 4,
+     "P2": 11,
+     "P3": 4,
+     "P4": 17
+    },
+    "grouping": {
+     "findings": 36,
+     "items": 35,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 10,
+      "P3": 4,
+      "P4": 17
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 209/209",
+      "files": 124
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 36,
+    "seconds": 1.2,
+    "fixed_findings": 29,
+    "by_priority": {
+     "P1": 4,
+     "P2": 11,
+     "P3": 4,
+     "P4": 17
+    },
+    "grouping": {
+     "findings": 36,
+     "items": 35,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 10,
+      "P3": 4,
+      "P4": 17
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 209/209",
+      "files": 124
+     }
+    ]
+   }
+  },
+  "archery": {
+   "d7pr24": {
+    "findings": 51,
+    "seconds": 2.0,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 31,
+     "P2": 4,
+     "P3": 15,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 51,
+     "items": 49,
+     "groups": 2,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 29,
+      "P2": 4,
+      "P3": 15,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 367/367, 3 import cycles",
+      "files": 111
+     }
+    ]
+   },
+   "d7pr25": {
+    "findings": 51,
+    "seconds": 2.0,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 31,
+     "P2": 4,
+     "P3": 15,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 51,
+     "items": 49,
+     "groups": 2,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 29,
+      "P2": 4,
+      "P3": 15,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 367/367, 3 import cycles",
+      "files": 111
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "gerapy-configure",
+   "project": "gerapy",
+   "advisory": "CVE-2021-43857",
+   "cwe": "78",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 259,
+     "confidence": "medium",
+     "of": 13,
+     "rank": 12,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 259,
+     "confidence": "medium",
+     "of": 13,
+     "rank": 12,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "gerapy-clone",
+   "project": "gerapy",
+   "advisory": "fixed with CVE-2021-43857 in 0.9.8",
+   "cwe": "78",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 339,
+     "confidence": "high",
+     "of": 13,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 339,
+     "confidence": "high",
+     "of": 13,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "gerapy-parse",
+   "project": "gerapy",
+   "advisory": "fixed with CVE-2021-43857 in 0.9.8",
+   "cwe": "78",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 539,
+     "confidence": "high",
+     "of": 13,
+     "rank": 2,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 539,
+     "confidence": "high",
+     "of": 13,
+     "rank": 2,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "pgadmin-binary-path",
+   "project": "pgadmin",
+   "advisory": "CVE-2023-5002",
+   "cwe": "78",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 273,
+     "confidence": "high",
+     "of": 566,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 273,
+     "confidence": "high",
+     "of": 566,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "pyload-cnl-eval-js",
+   "project": "pyload",
+   "advisory": "CVE-2023-0297",
+   "cwe": "94",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CODEI",
+     "line": 124,
+     "confidence": "high",
+     "of": 41,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CODEI",
+     "line": 124,
+     "confidence": "high",
+     "of": 41,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "calibreweb-cover-ssrf",
+   "project": "calibreweb",
+   "advisory": "CVE-2022-0939",
+   "cwe": "918",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 737,
+     "confidence": "high",
+     "of": 45,
+     "rank": 16,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 737,
+     "confidence": "high",
+     "of": 45,
+     "rank": 16,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "openwebui-model-upload",
+   "project": "openwebui",
+   "advisory": "CVE-2024-7034 (rejected by vendor/CNA: admin-only endpoint)",
+   "cwe": "22",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1172,
+     "confidence": "high",
+     "of": 50,
+     "rank": 6,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1172,
+     "confidence": "high",
+     "of": 50,
+     "rank": 6,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "langflow-validate-exec",
+   "project": "langflow",
+   "advisory": "CVE-2025-3248",
+   "cwe": "94",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CODEI",
+     "line": 55,
+     "confidence": "high",
+     "of": 35,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CODEI",
+     "line": 55,
+     "confidence": "high",
+     "of": 35,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "ray-cpu-profile",
+   "project": "ray",
+   "advisory": "CVE-2023-6019",
+   "cwe": "78",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 104,
+     "confidence": "high",
+     "of": 36,
+     "rank": 2,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 104,
+     "confidence": "high",
+     "of": 36,
+     "rank": 2,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "archery-101-describe",
+   "project": "archery",
+   "advisory": "GHSL-2022-101",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 117,
+     "confidence": "high",
+     "of": 51,
+     "rank": 8,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 117,
+     "confidence": "high",
+     "of": 51,
+     "rank": 8,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-102-execute-check",
+   "project": "archery",
+   "advisory": "GHSL-2022-102",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 70,
+     "confidence": "high",
+     "of": 51,
+     "rank": 6,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 70,
+     "confidence": "high",
+     "of": 51,
+     "rank": 6,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-103-explain-check",
+   "project": "archery",
+   "advisory": "GHSL-2022-103",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 574,
+     "confidence": "medium",
+     "of": 51,
+     "rank": 39,
+     "tier": "P3",
+     "score": 57,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 574,
+     "confidence": "medium",
+     "of": 51,
+     "rank": 39,
+     "tier": "P3",
+     "score": 57,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-104-param-edit",
+   "project": "archery",
+   "advisory": "GHSL-2022-104",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 276,
+     "confidence": "high",
+     "of": 51,
+     "rank": 14,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 276,
+     "confidence": "high",
+     "of": 51,
+     "rank": 14,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-105-table-list",
+   "project": "archery",
+   "advisory": "GHSL-2022-105",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-106-table-info",
+   "project": "archery",
+   "advisory": "GHSL-2022-106",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-107-sqltuning",
+   "project": "archery",
+   "advisory": "GHSL-2022-107",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 1347,
+     "confidence": "medium",
+     "of": 51,
+     "rank": 34,
+     "tier": "P2",
+     "score": 72,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 1347,
+     "confidence": "medium",
+     "of": 51,
+     "rank": 34,
+     "tier": "P2",
+     "score": 72,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "archery-108-explain",
+   "project": "archery",
+   "advisory": "GHSL-2022-108",
+   "cwe": "89",
+   "tools": {
+    "d7pr24": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d7pr25": {
+     "detected": true,
+     "only_shared_sink": true,
+     "rule": "RW-PY-SQLI",
+     "line": 310,
+     "confidence": "high",
+     "of": 51,
+     "rank": 16,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  }
+ ],
+ "metrics": {
+  "d7pr24": {
+   "file": {
+    "tp": 17,
+    "fp": 1,
+    "tn": 6,
+    "fn": 0,
+    "precision": 0.944,
+    "recall": 1.0,
+    "f1": 0.971
+   },
+   "vuln": {
+    "tp": 17,
+    "fp": 1,
+    "tn": 6,
+    "fn": 0,
+    "precision": 0.944,
+    "recall": 1.0,
+    "f1": 0.971
+   },
+   "exact": {
+    "tp": 14,
+    "fp": 1,
+    "tn": 6,
+    "fn": 3,
+    "precision": 0.933,
+    "recall": 0.824,
+    "f1": 0.875
+   },
+   "flow": {
+    "tp": 10,
+    "fp": 1,
+    "tn": 6,
+    "fn": 7,
+    "precision": 0.909,
+    "recall": 0.588,
+    "f1": 0.714
+   }
+  },
+  "d7pr25": {
+   "file": {
+    "tp": 17,
+    "fp": 1,
+    "tn": 6,
+    "fn": 0,
+    "precision": 0.944,
+    "recall": 1.0,
+    "f1": 0.971
+   },
+   "vuln": {
+    "tp": 17,
+    "fp": 1,
+    "tn": 6,
+    "fn": 0,
+    "precision": 0.944,
+    "recall": 1.0,
+    "f1": 0.971
+   },
+   "exact": {
+    "tp": 14,
+    "fp": 1,
+    "tn": 6,
+    "fn": 3,
+    "precision": 0.933,
+    "recall": 0.824,
+    "f1": 0.875
+   },
+   "flow": {
+    "tp": 9,
+    "fp": 1,
+    "tn": 6,
+    "fn": 8,
+    "precision": 0.9,
+    "recall": 0.529,
+    "f1": 0.667
+   }
+  }
+ }
+}
