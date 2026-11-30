@@ -3633,7 +3633,7 @@ class _ModuleAnalyzer:
                     self._report("RW-PY-SSRF", call, f, f".{method}()",
                                  f"URL passed to `.{method}()` of an HTTP client comes from user input.")
                 return
-        if name.startswith(kb.SSRF_PREFIXES) or name in kb.SSRF_FUNCS:
+        if kb.is_ssrf_library_call(name) or name in kb.SSRF_FUNCS:
             # requests.request(method, url): the URL is the second argument (phase 3 D7a)
             url = _arg(call, 1 if name in kb.SSRF_METHOD_FIRST else 0, "url")
             f = self.flow(url, scope).for_kind("ssrf")

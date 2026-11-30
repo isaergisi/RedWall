@@ -323,6 +323,19 @@ def is_metadata_sink(sink: str) -> bool:
 
 
 SSRF_PREFIXES = ("requests.", "httpx.", "urllib.request.urlopen", "urllib3.request")
+# Under the ``requests.``/``httpx.`` prefixes only these send a request (phase 3 D8, PR-30). The rest of the two
+# packages builds or parses values: ``httpx.URL(url)`` parses a URL (validators call it), ``httpx.Headers``,
+# ``httpx.Timeout``, ``requests.utils.quote`` or an exception class send nothing. ``requests.Request`` is kept: the
+# prepared request is sent later, where RedWall does not see the URL any more.
+SSRF_LIBRARY_SENDERS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "request", "stream",
+                                  "Request"})
+
+
+def is_ssrf_library_call(name: str) -> bool:
+    """A module-level call of an HTTP library that sends a request to its URL argument."""
+    if name.startswith(("requests.", "httpx.")):
+        return name.rsplit(".", 1)[-1] in SSRF_LIBRARY_SENDERS
+    return name.startswith(SSRF_PREFIXES)
 SSRF_FUNCS = {
     "urlopen",
     # MCP SDK clients that connect to the server at ``url`` (phase 3 D7, PR-23).
