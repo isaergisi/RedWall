@@ -1,0 +1,3673 @@
+{
+ "manifest": "benchmarks/dev2/cases.json",
+ "sealed": false,
+ "seal_ok": null,
+ "projects": {
+  "aitgui": {
+   "d7pr29": {
+    "findings": 2,
+    "seconds": 0.3,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 0,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 0/0",
+      "files": 3
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 2,
+    "seconds": 0.2,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 0,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 0/0",
+      "files": 3
+     }
+    ]
+   }
+  },
+  "rembg-sam": {
+   "d7pr29": {
+    "findings": 1,
+    "seconds": 0.3,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 1,
+     "items": 1,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 75/75, 1 import cycle",
+      "files": 34
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 1,
+    "seconds": 0.4,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 1,
+     "items": 1,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 75/75, 1 import cycle",
+      "files": 34
+     }
+    ]
+   }
+  },
+  "rembg-ssrf": {
+   "d7pr29": {
+    "findings": 1,
+    "seconds": 0.2,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 1,
+     "items": 1,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 69/69, 1 import cycle",
+      "files": 31
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 1,
+    "seconds": 0.2,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 1,
+     "items": 1,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 69/69, 1 import cycle",
+      "files": 31
+     }
+    ]
+   }
+  },
+  "khoj": {
+   "d7pr29": {
+    "findings": 34,
+    "seconds": 4.1,
+    "fixed_findings": 33,
+    "by_priority": {
+     "P1": 3,
+     "P2": 7,
+     "P3": 10,
+     "P4": 14
+    },
+    "grouping": {
+     "findings": 34,
+     "items": 31,
+     "groups": 1,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 3,
+      "P2": 4,
+      "P3": 10,
+      "P4": 14
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 353/353, 2 import cycles",
+      "files": 222
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 34,
+    "seconds": 4.3,
+    "fixed_findings": 33,
+    "by_priority": {
+     "P1": 3,
+     "P2": 7,
+     "P3": 10,
+     "P4": 14
+    },
+    "grouping": {
+     "findings": 34,
+     "items": 31,
+     "groups": 1,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 3,
+      "P2": 4,
+      "P3": 10,
+      "P4": 14
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 353/353, 2 import cycles",
+      "files": 222
+     }
+    ]
+   }
+  },
+  "opencve": {
+   "d7pr29": {
+    "findings": 2,
+    "seconds": 2.0,
+    "fixed_findings": 2,
+    "by_priority": {
+     "P1": 0,
+     "P2": 2,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 2,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 278/278, 1 import cycle",
+      "files": 197
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 2,
+    "seconds": 2.1,
+    "fixed_findings": 2,
+    "by_priority": {
+     "P1": 0,
+     "P2": 2,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 2,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 278/278, 1 import cycle",
+      "files": 197
+     }
+    ]
+   }
+  },
+  "chainlit": {
+   "d7pr29": {
+    "findings": 8,
+    "seconds": 1.2,
+    "fixed_findings": 10,
+    "by_priority": {
+     "P1": 5,
+     "P2": 2,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 8,
+     "items": 7,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 2,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 305/316, 1 import cycle",
+      "files": 66
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 8,
+    "seconds": 1.3,
+    "fixed_findings": 8,
+    "by_priority": {
+     "P1": 5,
+     "P2": 2,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 8,
+     "items": 7,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 2,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 305/316, 1 import cycle",
+      "files": 66
+     }
+    ]
+   }
+  },
+  "contextforge": {
+   "d7pr29": {
+    "findings": 47,
+    "seconds": 17.9,
+    "fixed_findings": 47,
+    "by_priority": {
+     "P1": 9,
+     "P2": 21,
+     "P3": 11,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 47,
+     "items": 46,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 9,
+      "P2": 20,
+      "P3": 11,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1574/1682, 6 import cycles",
+      "files": 363
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 45,
+    "seconds": 17.7,
+    "fixed_findings": 45,
+    "by_priority": {
+     "P1": 9,
+     "P2": 21,
+     "P3": 9,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 45,
+     "items": 44,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 9,
+      "P2": 20,
+      "P3": 9,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1574/1682, 6 import cycles",
+      "files": 363
+     }
+    ]
+   }
+  },
+  "atomicagents": {
+   "d7pr29": {
+    "findings": 19,
+    "seconds": 5.5,
+    "fixed_findings": 14,
+    "by_priority": {
+     "P1": 5,
+     "P2": 11,
+     "P3": 3,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 19,
+     "items": 18,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 10,
+      "P3": 3,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 633/637, 4 import cycles",
+      "files": 126
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 19,
+    "seconds": 5.3,
+    "fixed_findings": 14,
+    "by_priority": {
+     "P1": 5,
+     "P2": 11,
+     "P3": 3,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 19,
+     "items": 18,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 10,
+      "P3": 3,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 633/637, 4 import cycles",
+      "files": 126
+     }
+    ]
+   }
+  },
+  "flyto": {
+   "d7pr29": {
+    "findings": 48,
+    "seconds": 11.2,
+    "fixed_findings": 48,
+    "by_priority": {
+     "P1": 3,
+     "P2": 5,
+     "P3": 14,
+     "P4": 26
+    },
+    "grouping": {
+     "findings": 48,
+     "items": 48,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 3,
+      "P2": 5,
+      "P3": 14,
+      "P4": 26
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 3091/3103, 4 import cycles",
+      "files": 875
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 47,
+    "seconds": 12.5,
+    "fixed_findings": 47,
+    "by_priority": {
+     "P1": 2,
+     "P2": 5,
+     "P3": 14,
+     "P4": 26
+    },
+    "grouping": {
+     "findings": 47,
+     "items": 47,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 5,
+      "P3": 14,
+      "P4": 26
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 3091/3103, 4 import cycles",
+      "files": 875
+     }
+    ]
+   }
+  },
+  "changedetection": {
+   "d7pr29": {
+    "findings": 73,
+    "seconds": 4.3,
+    "fixed_findings": 73,
+    "by_priority": {
+     "P1": 5,
+     "P2": 24,
+     "P3": 15,
+     "P4": 29
+    },
+    "grouping": {
+     "findings": 73,
+     "items": 71,
+     "groups": 2,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 22,
+      "P3": 15,
+      "P4": 29
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 615/618, 3 import cycles",
+      "files": 239
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 73,
+    "seconds": 4.0,
+    "fixed_findings": 73,
+    "by_priority": {
+     "P1": 5,
+     "P2": 24,
+     "P3": 15,
+     "P4": 29
+    },
+    "grouping": {
+     "findings": 73,
+     "items": 71,
+     "groups": 2,
+     "grouped_findings": 4,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 22,
+      "P3": 15,
+      "P4": 29
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 615/618, 3 import cycles",
+      "files": 239
+     }
+    ]
+   }
+  },
+  "astrbot-a": {
+   "d7pr29": {
+    "findings": 102,
+    "seconds": 11.2,
+    "fixed_findings": 101,
+    "by_priority": {
+     "P1": 23,
+     "P2": 34,
+     "P3": 12,
+     "P4": 33
+    },
+    "grouping": {
+     "findings": 102,
+     "items": 88,
+     "groups": 8,
+     "grouped_findings": 22,
+     "items_by_priority": {
+      "P1": 20,
+      "P2": 25,
+      "P3": 10,
+      "P4": 33
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1840/1898, 4 import cycles",
+      "files": 407
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 102,
+    "seconds": 11.3,
+    "fixed_findings": 101,
+    "by_priority": {
+     "P1": 23,
+     "P2": 34,
+     "P3": 12,
+     "P4": 33
+    },
+    "grouping": {
+     "findings": 102,
+     "items": 88,
+     "groups": 8,
+     "grouped_findings": 22,
+     "items_by_priority": {
+      "P1": 20,
+      "P2": 25,
+      "P3": 10,
+      "P4": 33
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1840/1898, 4 import cycles",
+      "files": 407
+     }
+    ]
+   }
+  },
+  "pipecat": {
+   "d7pr29": {
+    "findings": 3,
+    "seconds": 5.8,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 3,
+     "items": 3,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1240/1240, 1 import cycle",
+      "files": 432
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 3,
+    "seconds": 6.0,
+    "fixed_findings": 1,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 3,
+     "items": 3,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1240/1240, 1 import cycle",
+      "files": 432
+     }
+    ]
+   }
+  },
+  "firefighter": {
+   "d7pr29": {
+    "findings": 4,
+    "seconds": 2.3,
+    "fixed_findings": 4,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 4,
+     "items": 4,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1057/1057, 3 import cycles",
+      "files": 361
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 4,
+    "seconds": 2.0,
+    "fixed_findings": 4,
+    "by_priority": {
+     "P1": 1,
+     "P2": 0,
+     "P3": 0,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 4,
+     "items": 4,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 0,
+      "P3": 0,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 1057/1057, 3 import cycles",
+      "files": 361
+     }
+    ]
+   }
+  },
+  "pygeoapi-stac": {
+   "d7pr29": {
+    "findings": 20,
+    "seconds": 2.6,
+    "fixed_findings": 20,
+    "by_priority": {
+     "P1": 0,
+     "P2": 4,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 20,
+     "items": 20,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 296/297, 1 import cycle",
+      "files": 91
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 20,
+    "seconds": 2.6,
+    "fixed_findings": 20,
+    "by_priority": {
+     "P1": 0,
+     "P2": 4,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 20,
+     "items": 20,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 296/297, 1 import cycle",
+      "files": 91
+     }
+    ]
+   }
+  },
+  "pygeoapi-proc": {
+   "d7pr29": {
+    "findings": 20,
+    "seconds": 2.5,
+    "fixed_findings": 20,
+    "by_priority": {
+     "P1": 0,
+     "P2": 4,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 20,
+     "items": 20,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 296/297, 1 import cycle",
+      "files": 91
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 20,
+    "seconds": 2.6,
+    "fixed_findings": 20,
+    "by_priority": {
+     "P1": 0,
+     "P2": 4,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 20,
+     "items": 20,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 4,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 296/297, 1 import cycle",
+      "files": 91
+     }
+    ]
+   }
+  },
+  "gramps": {
+   "d7pr29": {
+    "findings": 17,
+    "seconds": 2.3,
+    "fixed_findings": 17,
+    "by_priority": {
+     "P1": 2,
+     "P2": 4,
+     "P3": 9,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 17,
+     "items": 17,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 4,
+      "P3": 9,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 489/491, 1 import cycle",
+      "files": 104
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 17,
+    "seconds": 2.3,
+    "fixed_findings": 17,
+    "by_priority": {
+     "P1": 2,
+     "P2": 4,
+     "P3": 9,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 17,
+     "items": 17,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 4,
+      "P3": 9,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 489/491, 1 import cycle",
+      "files": 104
+     }
+    ]
+   }
+  },
+  "mesop": {
+   "d7pr29": {
+    "findings": 34,
+    "seconds": 1.1,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 5,
+     "P2": 1,
+     "P3": 0,
+     "P4": 28
+    },
+    "grouping": {
+     "findings": 34,
+     "items": 34,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 1,
+      "P3": 0,
+      "P4": 28
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 112/112",
+      "files": 170
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 34,
+    "seconds": 1.0,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 5,
+     "P2": 1,
+     "P3": 0,
+     "P4": 28
+    },
+    "grouping": {
+     "findings": 34,
+     "items": 34,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 5,
+      "P2": 1,
+      "P3": 0,
+      "P4": 28
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 112/112",
+      "files": 170
+     }
+    ]
+   }
+  },
+  "bentoml-pickle": {
+   "d7pr29": {
+    "findings": 22,
+    "seconds": 4.4,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 12,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 22,
+     "items": 22,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 0,
+      "P3": 12,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2087/2093, 1 import cycle",
+      "files": 271
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 22,
+    "seconds": 4.2,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 12,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 22,
+     "items": 22,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 0,
+      "P3": 12,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2087/2093, 1 import cycle",
+      "files": 271
+     }
+    ]
+   }
+  },
+  "bentoml-ssrf": {
+   "d7pr29": {
+    "findings": 22,
+    "seconds": 4.6,
+    "fixed_findings": 22,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 12,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 22,
+     "items": 22,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 0,
+      "P3": 12,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2117/2123, 1 import cycle",
+      "files": 273
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 22,
+    "seconds": 4.9,
+    "fixed_findings": 22,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 12,
+     "P4": 6
+    },
+    "grouping": {
+     "findings": 22,
+     "items": 22,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 0,
+      "P3": 12,
+      "P4": 6
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 2117/2123, 1 import cycle",
+      "files": 273
+     }
+    ]
+   }
+  },
+  "datasette": {
+   "d7pr29": {
+    "findings": 36,
+    "seconds": 2.3,
+    "fixed_findings": 36,
+    "by_priority": {
+     "P1": 2,
+     "P2": 7,
+     "P3": 22,
+     "P4": 5
+    },
+    "grouping": {
+     "findings": 36,
+     "items": 36,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 7,
+      "P3": 22,
+      "P4": 5
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 149/149, 2 import cycles",
+      "files": 47
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 36,
+    "seconds": 2.7,
+    "fixed_findings": 36,
+    "by_priority": {
+     "P1": 2,
+     "P2": 7,
+     "P3": 22,
+     "P4": 5
+    },
+    "grouping": {
+     "findings": 36,
+     "items": 36,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 7,
+      "P3": 22,
+      "P4": 5
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 149/149, 2 import cycles",
+      "files": 47
+     }
+    ]
+   }
+  },
+  "docmerge": {
+   "d7pr29": {
+    "findings": 2,
+    "seconds": 0.3,
+    "fixed_findings": 2,
+    "by_priority": {
+     "P1": 0,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 36/36",
+      "files": 50
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 2,
+    "seconds": 0.4,
+    "fixed_findings": 2,
+    "by_priority": {
+     "P1": 0,
+     "P2": 1,
+     "P3": 0,
+     "P4": 1
+    },
+    "grouping": {
+     "findings": 2,
+     "items": 2,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 0,
+      "P2": 1,
+      "P3": 0,
+      "P4": 1
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 36/36",
+      "files": 50
+     }
+    ]
+   }
+  },
+  "fugue": {
+   "d7pr29": {
+    "findings": 9,
+    "seconds": 1.1,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 7,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 9,
+     "items": 9,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 7,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 352/352",
+      "files": 83
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 9,
+    "seconds": 1.2,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 7,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 9,
+     "items": 9,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 7,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 352/352",
+      "files": 83
+     }
+    ]
+   }
+  },
+  "llamafactory": {
+   "d7pr29": {
+    "findings": 16,
+    "seconds": 1.8,
+    "fixed_findings": 15,
+    "by_priority": {
+     "P1": 2,
+     "P2": 5,
+     "P3": 6,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 16,
+     "items": 13,
+     "groups": 3,
+     "grouped_findings": 6,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 4,
+      "P3": 4,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 408/408, 1 import cycle",
+      "files": 111
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 16,
+    "seconds": 1.7,
+    "fixed_findings": 15,
+    "by_priority": {
+     "P1": 2,
+     "P2": 5,
+     "P3": 6,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 16,
+     "items": 13,
+     "groups": 3,
+     "grouped_findings": 6,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 4,
+      "P3": 4,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 408/408, 1 import cycle",
+      "files": 111
+     }
+    ]
+   }
+  },
+  "lightrag": {
+   "d7pr29": {
+    "findings": 18,
+    "seconds": 2.4,
+    "fixed_findings": 16,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 18,
+     "items": 18,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 172/172, 1 import cycle",
+      "files": 58
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 18,
+    "seconds": 2.2,
+    "fixed_findings": 16,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 14,
+     "P4": 2
+    },
+    "grouping": {
+     "findings": 18,
+     "items": 18,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 14,
+      "P4": 2
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 172/172, 1 import cycle",
+      "files": 58
+     }
+    ]
+   }
+  },
+  "dbgpt-upload": {
+   "d7pr29": {
+    "findings": 3,
+    "seconds": 0.9,
+    "fixed_findings": 0,
+    "by_priority": {
+     "P1": 2,
+     "P2": 1,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 3,
+     "items": 3,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 1,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 135/507, 1 import cycle",
+      "files": 109
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 3,
+    "seconds": 0.9,
+    "fixed_findings": 0,
+    "by_priority": {
+     "P1": 2,
+     "P2": 1,
+     "P3": 0,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 3,
+     "items": 3,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 1,
+      "P3": 0,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 135/507, 1 import cycle",
+      "files": 109
+     }
+    ]
+   }
+  },
+  "astrbot-b": {
+   "d7pr29": {
+    "findings": 38,
+    "seconds": 2.6,
+    "fixed_findings": 37,
+    "by_priority": {
+     "P1": 4,
+     "P2": 14,
+     "P3": 9,
+     "P4": 11
+    },
+    "grouping": {
+     "findings": 38,
+     "items": 30,
+     "groups": 3,
+     "grouped_findings": 11,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 8,
+      "P3": 7,
+      "P4": 11
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 758/760, 3 import cycles",
+      "files": 172
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 38,
+    "seconds": 2.7,
+    "fixed_findings": 37,
+    "by_priority": {
+     "P1": 4,
+     "P2": 14,
+     "P3": 9,
+     "P4": 11
+    },
+    "grouping": {
+     "findings": 38,
+     "items": 30,
+     "groups": 3,
+     "grouped_findings": 11,
+     "items_by_priority": {
+      "P1": 4,
+      "P2": 8,
+      "P3": 7,
+      "P4": 11
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 758/760, 3 import cycles",
+      "files": 172
+     }
+    ]
+   }
+  },
+  "rdiffweb": {
+   "d7pr29": {
+    "findings": 19,
+    "seconds": 1.1,
+    "fixed_findings": 17,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 2,
+     "P4": 15
+    },
+    "grouping": {
+     "findings": 19,
+     "items": 19,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 2,
+      "P4": 15
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 193/193",
+      "files": 92
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 19,
+    "seconds": 1.2,
+    "fixed_findings": 17,
+    "by_priority": {
+     "P1": 1,
+     "P2": 1,
+     "P3": 2,
+     "P4": 15
+    },
+    "grouping": {
+     "findings": 19,
+     "items": 19,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 2,
+      "P4": 15
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 193/193",
+      "files": 92
+     }
+    ]
+   }
+  },
+  "dtale": {
+   "d7pr29": {
+    "findings": 16,
+    "seconds": 2.7,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 6,
+     "P2": 3,
+     "P3": 4,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 16,
+     "items": 16,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 6,
+      "P2": 3,
+      "P3": 4,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 222/222, 1 import cycle",
+      "files": 62
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 16,
+    "seconds": 2.9,
+    "fixed_findings": null,
+    "by_priority": {
+     "P1": 6,
+     "P2": 3,
+     "P3": 4,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 16,
+     "items": 16,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 6,
+      "P2": 3,
+      "P3": 4,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 222/222, 1 import cycle",
+      "files": 62
+     }
+    ]
+   }
+  },
+  "arches": {
+   "d7pr29": {
+    "findings": 17,
+    "seconds": 5.3,
+    "fixed_findings": 15,
+    "by_priority": {
+     "P1": 7,
+     "P2": 3,
+     "P3": 7,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 17,
+     "items": 16,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 7,
+      "P2": 2,
+      "P3": 7,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 547/557, 1 import cycle",
+      "files": 284
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 17,
+    "seconds": 5.0,
+    "fixed_findings": 15,
+    "by_priority": {
+     "P1": 7,
+     "P2": 3,
+     "P3": 7,
+     "P4": 0
+    },
+    "grouping": {
+     "findings": 17,
+     "items": 16,
+     "groups": 1,
+     "grouped_findings": 2,
+     "items_by_priority": {
+      "P1": 7,
+      "P2": 2,
+      "P3": 7,
+      "P4": 0
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 547/557, 1 import cycle",
+      "files": 284
+     }
+    ]
+   }
+  },
+  "scancodeio": {
+   "d7pr29": {
+    "findings": 10,
+    "seconds": 1.9,
+    "fixed_findings": 9,
+    "by_priority": {
+     "P1": 1,
+     "P2": 6,
+     "P3": 0,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 10,
+     "items": 10,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 6,
+      "P3": 0,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 372/372, 1 import cycle",
+      "files": 135
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 10,
+    "seconds": 2.0,
+    "fixed_findings": 9,
+    "by_priority": {
+     "P1": 1,
+     "P2": 6,
+     "P3": 0,
+     "P4": 3
+    },
+    "grouping": {
+     "findings": 10,
+     "items": 10,
+     "groups": 0,
+     "grouped_findings": 0,
+     "items_by_priority": {
+      "P1": 1,
+      "P2": 6,
+      "P3": 0,
+      "P4": 3
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 372/372, 1 import cycle",
+      "files": 135
+     }
+    ]
+   }
+  },
+  "consoleme": {
+   "d7pr29": {
+    "findings": 9,
+    "seconds": 2.7,
+    "fixed_findings": 10,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 1,
+     "P4": 4
+    },
+    "grouping": {
+     "findings": 9,
+     "items": 7,
+     "groups": 1,
+     "grouped_findings": 3,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 0,
+      "P3": 1,
+      "P4": 4
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 490/490, 2 import cycles",
+      "files": 141
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 9,
+    "seconds": 2.6,
+    "fixed_findings": 10,
+    "by_priority": {
+     "P1": 4,
+     "P2": 0,
+     "P3": 1,
+     "P4": 4
+    },
+    "grouping": {
+     "findings": 9,
+     "items": 7,
+     "groups": 1,
+     "grouped_findings": 3,
+     "items_by_priority": {
+      "P1": 2,
+      "P2": 0,
+      "P3": 1,
+      "P4": 4
+     }
+    },
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 490/490, 2 import cycles",
+      "files": 141
+     }
+    ]
+   }
+  },
+  "dbgpt-sql": {
+   "d7pr29": {
+    "findings": 0,
+    "seconds": 0.9,
+    "fixed_findings": null,
+    "by_priority": null,
+    "grouping": null,
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 135/509, 1 import cycle",
+      "files": 109
+     }
+    ]
+   },
+   "d8pr30": {
+    "findings": 0,
+    "seconds": 0.9,
+    "fixed_findings": null,
+    "by_priority": null,
+    "grouping": null,
+    "engines": [
+     {
+      "name": "python-ast",
+      "status": "ok",
+      "detail": "project imports resolved: 135/509, 1 import cycle",
+      "files": 109
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "aitgui-script",
+   "project": "aitgui",
+   "advisory": "GHSA-jrjx-9jjw-747m",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1133,
+     "confidence": "high",
+     "of": 2,
+     "rank": 1,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1133,
+     "confidence": "high",
+     "of": 2,
+     "rank": 1,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "rembg-sam-model",
+   "project": "rembg-sam",
+   "advisory": "GHSA-qr6x-7v33-6qmg",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "rembg-url",
+   "project": "rembg-ssrf",
+   "advisory": "GHSA-55v6-g8pm-pw4c",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 254,
+     "confidence": "high",
+     "of": 1,
+     "rank": 1,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 254,
+     "confidence": "high",
+     "of": 1,
+     "rank": 1,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "khoj-home",
+   "project": "khoj",
+   "advisory": "GHSA-62mm-xwmv-crhg",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 49,
+     "confidence": "high",
+     "of": 34,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 49,
+     "confidence": "high",
+     "of": 34,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "opencve-webhook",
+   "project": "opencve",
+   "advisory": "GHSA-ch3g-4xvr-674q",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "chainlit-mcp-stdio",
+   "project": "chainlit",
+   "advisory": "GHSA-w3fx-mc44-mf6j",
+   "cwe": "78",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 1442,
+     "confidence": "high",
+     "of": 8,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 1442,
+     "confidence": "high",
+     "of": 8,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "chainlit-mcp-http",
+   "project": "chainlit",
+   "advisory": "GHSA-hvfh-5mj3-5f3j",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 1434,
+     "confidence": "high",
+     "of": 8,
+     "rank": 4,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 1434,
+     "confidence": "high",
+     "of": 8,
+     "rank": 4,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "contextforge-ssti",
+   "project": "contextforge",
+   "advisory": "GHSA-vwf3-4xxj-qg6h",
+   "cwe": "1336",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "atomicagents-dashboard",
+   "project": "atomicagents",
+   "advisory": "GHSA-rm43-82j9-r4mj",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 68,
+     "confidence": "high",
+     "of": 19,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 68,
+     "confidence": "high",
+     "of": 19,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "flyto-callback",
+   "project": "flyto",
+   "advisory": "GHSA-jx74-cqjv-2c67",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 330,
+     "confidence": "high",
+     "of": 48,
+     "rank": 3,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 330,
+     "confidence": "high",
+     "of": 47,
+     "rank": 2,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "changedetection-watch-url",
+   "project": "changedetection",
+   "advisory": "GHSA-3c45-4pj5-ch7m",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "astrbot-post-file",
+   "project": "astrbot-a",
+   "advisory": "GHSA-f63h-wc26-pmvc",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 350,
+     "confidence": "high",
+     "of": 102,
+     "rank": 6,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 350,
+     "confidence": "high",
+     "of": 102,
+     "rank": 6,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "pipecat-files",
+   "project": "pipecat",
+   "advisory": "GHSA-3363-2ph6-35wh",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 262,
+     "confidence": "high",
+     "of": 3,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 262,
+     "confidence": "high",
+     "of": 3,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "firefighter-jira-bot",
+   "project": "firefighter",
+   "advisory": "GHSA-fqvv-jvhr-g5jc",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 150,
+     "confidence": "high",
+     "of": 4,
+     "rank": 1,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 150,
+     "confidence": "high",
+     "of": 4,
+     "rank": 1,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "pygeoapi-stac-path",
+   "project": "pygeoapi-stac",
+   "advisory": "GHSA-f6pr-83pg-ghh6",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "pygeoapi-subscriber",
+   "project": "pygeoapi-proc",
+   "advisory": "GHSA-jgvc-94c8-3chc",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 487,
+     "confidence": "medium",
+     "of": 20,
+     "rank": 2,
+     "tier": "P2",
+     "score": 68,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 487,
+     "confidence": "medium",
+     "of": 20,
+     "rank": 2,
+     "tier": "P2",
+     "score": 68,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "gramps-zip-slip",
+   "project": "gramps",
+   "advisory": "GHSA-m5gr-86j6-99jp",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "mesop-exec-py",
+   "project": "mesop",
+   "advisory": "GHSA-gjgx-rvqr-6w6v",
+   "cwe": "94",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "bentoml-pickle-body",
+   "project": "bentoml-pickle",
+   "advisory": "GHSA-33xw-247w-6hmc",
+   "cwe": "502",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-DESER",
+     "line": 257,
+     "confidence": "high",
+     "of": 22,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-DESER",
+     "line": 257,
+     "confidence": "high",
+     "of": 22,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "bentoml-url-download",
+   "project": "bentoml-ssrf",
+   "advisory": "GHSA-mrmq-3q62-6cc8",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 169,
+     "confidence": "high",
+     "of": 22,
+     "rank": 4,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SSRF",
+     "line": 169,
+     "confidence": "high",
+     "of": 22,
+     "rank": 4,
+     "tier": "P1",
+     "score": 83,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed_release_still_flagged": true
+    }
+   }
+  },
+  {
+   "id": "datasette-slash-redirect",
+   "project": "datasette",
+   "advisory": "GHSA-w832-gg5g-x44m",
+   "cwe": "601",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "docmerge-ssti",
+   "project": "docmerge",
+   "advisory": "GHSA-v5gf-r78h-55q6",
+   "cwe": "1336",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "fugue-rpc-pickle",
+   "project": "fugue",
+   "advisory": "GHSA-xv5p-fjw5-vrj6",
+   "cwe": "502",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-DESER",
+     "line": 130,
+     "confidence": "high",
+     "of": 9,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-DESER",
+     "line": 130,
+     "confidence": "high",
+     "of": 9,
+     "rank": 1,
+     "tier": "P1",
+     "score": 95,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     }
+    }
+   }
+  },
+  {
+   "id": "llamafactory-train-cmd",
+   "project": "llamafactory",
+   "advisory": "GHSA-hj3w-wrh4-44vp",
+   "cwe": "78",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 323,
+     "confidence": "medium",
+     "of": 16,
+     "rank": 5,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-CMDI",
+     "line": 323,
+     "confidence": "medium",
+     "of": 16,
+     "rank": 5,
+     "tier": "P2",
+     "score": 65,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "lightrag-upload",
+   "project": "lightrag",
+   "advisory": "GHSA-v9w6-9hq9-33ch",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1003,
+     "confidence": "high",
+     "of": 18,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 1003,
+     "confidence": "high",
+     "of": 18,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "dbgpt-doc-upload",
+   "project": "dbgpt-upload",
+   "advisory": "GHSA-j9g7-mqhh-9hxf",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 344,
+     "confidence": "high",
+     "of": 3,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 344,
+     "confidence": "high",
+     "of": 3,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "astrbot-get-file",
+   "project": "astrbot-b",
+   "advisory": "GHSA-cq37-g2qp-3c2p",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 64,
+     "confidence": "high",
+     "of": 38,
+     "rank": 2,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 64,
+     "confidence": "high",
+     "of": 38,
+     "rank": 2,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "rdiffweb-static",
+   "project": "rdiffweb",
+   "advisory": "GHSA-hrrm-895h-xh34",
+   "cwe": "22",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 125,
+     "confidence": "high",
+     "of": 19,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-PATH",
+     "line": 125,
+     "confidence": "high",
+     "of": 19,
+     "rank": 1,
+     "tier": "P1",
+     "score": 85,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": true
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "dtale-web-upload",
+   "project": "dtale",
+   "advisory": "GHSA-7hfx-h3j3-rwq4",
+   "cwe": "918",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  },
+  {
+   "id": "arches-dropdown-sql",
+   "project": "arches",
+   "advisory": "GHSA-gmpq-xrxj-xh8m",
+   "cwe": "89",
+   "tools": {
+    "d7pr29": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 723,
+     "confidence": "high",
+     "of": 17,
+     "rank": 1,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    },
+    "d8pr30": {
+     "detected": true,
+     "only_shared_sink": false,
+     "rule": "RW-PY-SQLI",
+     "line": 723,
+     "confidence": "high",
+     "of": 17,
+     "rank": 1,
+     "tier": "P1",
+     "score": 87,
+     "vulnerable": {
+      "file": true,
+      "vuln": true,
+      "exact": true,
+      "flow": false
+     },
+     "fixed": {
+      "file": true,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": false
+    }
+   }
+  },
+  {
+   "id": "scancodeio-docker-fetch",
+   "project": "scancodeio",
+   "advisory": "GHSA-2ggp-cmvm-f62f",
+   "cwe": "77",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "consoleme-git-checkout",
+   "project": "consoleme",
+   "advisory": "GHSA-3783-62vc-jr7x",
+   "cwe": "77",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     },
+     "fixed_release_still_flagged": null
+    }
+   }
+  },
+  {
+   "id": "dbgpt-chart-sql",
+   "project": "dbgpt-sql",
+   "advisory": "GHSA-7gj6-22m4-qfhx",
+   "cwe": "89",
+   "tools": {
+    "d7pr29": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    },
+    "d8pr30": {
+     "detected": false,
+     "vulnerable": {
+      "file": false,
+      "vuln": false,
+      "exact": false,
+      "flow": false
+     }
+    }
+   }
+  }
+ ],
+ "metrics": {
+  "d7pr29": {
+   "file": {
+    "tp": 20,
+    "fp": 8,
+    "tn": 20,
+    "fn": 13,
+    "precision": 0.714,
+    "recall": 0.606,
+    "f1": 0.656
+   },
+   "vuln": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 21,
+    "fn": 13,
+    "precision": 0.741,
+    "recall": 0.606,
+    "f1": 0.667
+   },
+   "exact": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 21,
+    "fn": 13,
+    "precision": 0.741,
+    "recall": 0.606,
+    "f1": 0.667
+   },
+   "flow": {
+    "tp": 13,
+    "fp": 2,
+    "tn": 26,
+    "fn": 20,
+    "precision": 0.867,
+    "recall": 0.394,
+    "f1": 0.542
+   }
+  },
+  "d8pr30": {
+   "file": {
+    "tp": 20,
+    "fp": 8,
+    "tn": 20,
+    "fn": 13,
+    "precision": 0.714,
+    "recall": 0.606,
+    "f1": 0.656
+   },
+   "vuln": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 21,
+    "fn": 13,
+    "precision": 0.741,
+    "recall": 0.606,
+    "f1": 0.667
+   },
+   "exact": {
+    "tp": 20,
+    "fp": 7,
+    "tn": 21,
+    "fn": 13,
+    "precision": 0.741,
+    "recall": 0.606,
+    "f1": 0.667
+   },
+   "flow": {
+    "tp": 13,
+    "fp": 2,
+    "tn": 26,
+    "fn": 20,
+    "precision": 0.867,
+    "recall": 0.394,
+    "f1": 0.542
+   }
+  }
+ }
+}
