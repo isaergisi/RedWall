@@ -128,7 +128,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
   - *ORM okumaları (Faz 3 D6d):* `Model.objects.get(pk=x)`, `Model.query.filter_by(...).first()`,
     `session.get(Model, x)` ve `get_object_or_404` istekteki değeri yalnızca hangi satırın okunacağını seçmek için
     kullanıyor; satırın alanları kullanıcı girdisi sayılmıyor, "bilinmeyen" oluyor. Yazma metotları ve projenin
-    kendi manager metotları önceki gibi izleniyor.
+    kendi manager metotları önceki gibi izleniyor. Oturum adı `session` ile bitmese de ilk argümanı projenin bir
+    model sınıfı olan `db.get(File, x)` ve `db.query(File)...first()`, değişkende tutulan sorgu üzerindeki okumalar ve
+    Django'nun async okumaları (`afirst()`, `aget()` ...) de aynı (PR-28).
   - *Sabit sunucu (Faz 3 D6f):* `"https://api.example.com/items/" + q` gibi şema ve sunucusu kodda yazılı, ardından
     `/`, `?` ya da `#` gelen bir URL'ye eklenen girdi sunucuyu değiştiremediği için SSRF sayılmıyor (diğer sink'ler
     için girdi olarak kalıyor). Sabit kısım `str.format` arkasında ve her yerde aynı sabit olan bir sınıf niteliğinde
