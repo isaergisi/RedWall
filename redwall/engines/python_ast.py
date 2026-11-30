@@ -2107,6 +2107,11 @@ class _ModuleAnalyzer:
                 return replace(receiver, elems=None, keys=None, value=NOVALUE, tags=frozenset())
             if receiver.level == TAINTED:
                 return replace(receiver, elems=None, keys=None, value=NOVALUE, tags=frozenset())
+            if method in ("get", "pop") and arg_flows and len(arg_flows) <= 2 and not node.keywords \
+                    and (len(arg_flows) < 2 or arg_flows[1].level != TAINTED):
+                # PR-34 (experiment): ``registry.get(user_key)`` on a container that is not request data returns
+                # what the server stored under that key, not the key.
+                return _UNKNOWN
         if name in {"str", "repr", "bytes", "bytearray"}:
             if not arg_flows:
                 return _const("")
