@@ -158,7 +158,9 @@ kod ──► 1. Tara (bu sürüm) ──► 2. Birleştir ──► 3. Doğrula
 - **Güven seviyesi:** kullanıcı girdisi → `high`, sabit olmayan parçalarla kurulmuş metin → `medium`,
   bilinmeyen değer → `low`. Bu, Faz 2'de yapay zekânın hangi bulgulara bakacağını belirleyecek.
 - **Parmak izi:** her bulgunun satır kaymalarına dayanıklı sabit bir kimliği var (`kural + dosya + fonksiyon + satır metni`).
-  Reddedilen bulguları hatırlamak ve önbellek için kullanılacak.
+  Reddedilen bulguları hatırlamak ve önbellek için kullanılacak. İki akış aynı kural ve satırda buluşursa tek bulgu
+  kalıyor: güveni yüksek olan, eşitse izi olan, o da eşitse izi kısa olan (doğrudan akış, uzun dolaylı yola tercih
+  ediliyor; Faz 3 D7, PR-29).
 - **Bulgu durumu:** açık bulgular `candidate`, satır içinde kabul edilenler `suppressed`. Sonraki fazlar `confirmed`,
   `proven` veya `deprioritized` yapacak, asla silmeyecek.
 
