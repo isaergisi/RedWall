@@ -847,6 +847,9 @@ class Summary:
     returns_from: Optional[FrozenSet[str]] = None  # parameters that reach the return value (None: unknown)
     param_sinks: Tuple[ParamSink, ...] = ()
     validates: Tuple[Tuple[str, FrozenSet[str]], ...] = ()  # a true result means the parameter passed a check
+    # Once a call returns normally, the parameter passed a check (it raises otherwise): ``_validate_url(url)``
+    # (phase 3 D8, PR-32).
+    ensures: Tuple[Tuple[str, FrozenSet[str]], ...] = ()
     walked: bool = False  # the v2 walk ran: param_sinks is complete
     # What the return value is safe for, per parameter that reaches it (PR-12): ``col.like(value)`` cleans ``value``
     # for SQL but not ``col``. None: ``safe_for`` holds for every parameter.
@@ -1324,14 +1327,14 @@ class _Project:
         base = self._summarise_returns(module, fn, params, walk[2] if walk else None)
         if walk is None:
             return base
-        sinks, validates, through = walk
+        sinks, validates, through, ensures = walk
         returns_from = frozenset().union(*(f.marks for f in through if f.level == TAINTED)) if through else frozenset()
         if base is None:
-            if not sinks and not validates:
+            if not sinks and not validates and not ensures:
                 return None
             base = Summary("default")  # no usable return summary: the call keeps the default behaviour
         param_safe = self._param_safe(module, fn, params, returns_from) if base.kind == "propagate" else None
-        return replace(base, param_sinks=sinks, validates=validates, walked=True,
+        return replace(base, param_sinks=sinks, validates=validates, ensures=ensures, walked=True,
                        returns_from=returns_from if base.kind == "propagate" else None, param_safe=param_safe)
 
     def _param_safe(self, module: "_Module", fn: Any, params: List[str],
@@ -1352,7 +1355,8 @@ class _Project:
         return tuple(out)
 
     def _param_walk(self, module: "_Module", fn: Any, params: List[str]
-                    ) -> Optional[Tuple[Tuple[ParamSink, ...], Tuple[Tuple[str, FrozenSet[str]], ...], List[Flow]]]:
+                    ) -> Optional[Tuple[Tuple[ParamSink, ...], Tuple[Tuple[str, FrozenSet[str]], ...], List[Flow],
+                                        Tuple[Tuple[str, FrozenSet[str]], ...]]]:
         """Summary v2: walk the body once with every parameter marked, recording which parameters reach
         a sink inside (param_sinks), which reach the return value, and which a true result vouches for."""
         own = _own_nodes(fn)
@@ -1361,12 +1365,15 @@ class _Project:
         analyzer = _ModuleAnalyzer(module, self, quiet=True)
         analyzer.collector = {}
         analyzer.accepts = {}
+        if any(isinstance(n, ast.Raise) or (isinstance(n, ast.Expr) and _always_exits([n])) for n in own):
+            analyzer.ensures = {}  # only a function that can reject by raising is a raising validator
         analyzer.params = tuple(params)
         analyzer.markers = {p: _param_marker(p) for p in params}
         through = analyzer.returns_of(fn, dict(analyzer.markers))
         sinks = tuple(analyzer.collector.values())
         validates = tuple(sorted((p, frozenset(k)) for p, k in analyzer.accepts.items() if k))
-        return sinks, validates, through
+        ensures = tuple(sorted((p, frozenset(k)) for p, k in (analyzer.ensures or {}).items() if k))
+        return sinks, validates, through, ensures
 
     def _summarise_returns(self, module: "_Module", fn: Any, params: List[str],
                            through: Optional[List[Flow]]) -> Optional[Summary]:
@@ -1487,6 +1494,7 @@ class _ModuleAnalyzer:
         # Summary v2 walks (phase 3 D5): parameters are marked, sink hits and accepting returns recorded.
         self.collector: Optional[Dict[Tuple[str, str, Any], ParamSink]] = None
         self.accepts: Optional[Dict[str, Optional[Set[str]]]] = None
+        self.ensures: Optional[Dict[str, Set[str]]] = None  # PR-32: what every normal exit established
         self.params: Tuple[str, ...] = ()
         self.markers: Dict[str, Flow] = {}  # the parameter's own value: reaching a sink as is = a thin wrapper
 
@@ -2194,7 +2202,8 @@ class _ModuleAnalyzer:
         self.route_stack.append(False)
         if owner:
             self.class_stack.append(owner)  # super() inside the method
-        self._walk_body(fn.body, scope)
+        if not self._walk_body(fn.body, scope) and self.ensures is not None:
+            self._note_exit(scope)  # falls off the end: a normal exit
         return self.returns
 
     def _bind(self, target: ast.expr, value: Flow, scope: Scope, line: int, origin: FrozenSet[str] = frozenset()) -> None:
@@ -2732,6 +2741,29 @@ class _ModuleAnalyzer:
         if isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) and value.func.attr == "relative_to" \
                 and value.args and self._normalised(value.func.value):
             self._validate(scope, {n: {"path"} for n in self._guarded_names(value, scope)}, stmt.lineno)
+        elif isinstance(value, ast.Call):
+            self._validate(scope, self._ensured_by(value, scope), stmt.lineno)
+
+    def _ensured_by(self, call: ast.Call, scope: Scope) -> Dict[str, Set[str]]:
+        """``_validate_url(url)`` where the project function raises unless ``url`` passed its checks (PR-32): the
+        names the checked arguments come from, and for which kinds, once the call returned."""
+        name = self.resolve(call.func) or ""
+        method = call.func.attr if isinstance(call.func, ast.Attribute) else ""
+        target = self.resolve_call(call, name, method, scope)
+        if target is None or len(target.defs) != 1:
+            return {}
+        module, fn = target.defs[0]
+        summary = self.project.summary(module, fn)
+        if summary is None or not summary.ensures:
+            return {}
+        args = self._param_args(call, fn, target.bound)
+        cleared: Dict[str, Set[str]] = {}
+        for param, kinds in summary.ensures:
+            expr = args.get(param)
+            if expr is not None:
+                for n in self._guarded_names(expr, scope):
+                    cleared.setdefault(n, set()).update(kinds)
+        return cleared
 
     def _replace_scope(self, scope: Scope, new: Scope) -> None:
         scope.clear()
@@ -2821,6 +2853,8 @@ class _ModuleAnalyzer:
         if isinstance(stmt, ast.Return):
             if self.accepts is not None and not self.frames:
                 self._note_accepting_return(stmt.value, scope)
+            if self.ensures is not None and not self.frames:
+                self._note_exit(scope)
             if stmt.value is not None:
                 ret = self.flow(stmt.value, scope)
                 self._check_return(stmt, ret, scope)
@@ -2991,6 +3025,16 @@ class _ModuleAnalyzer:
         return None
 
     # -- guards ------------------------------------------------------------
+
+    def _note_exit(self, scope: Scope) -> None:
+        """Raising validators (PR-32): what each parameter is known to be safe for where the function returns
+        normally, whatever it returns. A ``return False`` path counts too: a caller that ignores the result goes on
+        with an unchecked value there."""
+        assert self.ensures is not None
+        for p in self.params:
+            f = scope.get(p)
+            now = set(f.safe_for) if f is not None and f.level == TAINTED else set()
+            self.ensures[p] = now if p not in self.ensures else self.ensures[p] & now
 
     def _note_accepting_return(self, value: Optional[ast.expr], scope: Scope) -> None:
         """Validator summaries: for each return that can mean "accepted", which kinds each parameter is
